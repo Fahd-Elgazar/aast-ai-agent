@@ -24,7 +24,7 @@ policy, and returns a plan with reasons and alternatives. No LLM is used, and
 the humanizer leaves these answers verbatim.
 
 - Student: the logged-in student's ID, a 9-digit ID in the question, or the
-  demo student 231000101 (weak Machine Learning grade, GPA 2.3). 231000102 is a
+  demo student 231000101 (Intelligent Systems, D in Machine Learning, GPA 2.3). 231000102 is a
   strong student, 231000103 is on academic warning.
 - REST: `GET /api/advising/students/:id/record`, `GET /api/advising/students/:id/advice?course=deep%20learning`.
 - Off switch: `ADVISING_ENABLED=false`. Test: `npm run test:advising`.

@@ -1,37 +1,284 @@
 {
-  "_note": "DEMO DATA. Fictional next-semester course offerings for the grade-based advising feature. Not official AAST data.",
+  "_note": "DEMO DATA. Fictional Spring 2027 offerings for the grade-based advising feature, using the College of AI course names from the knowledge graph (Machine Learning is IN221 there). Prerequisite grades, GPA thresholds and credit limits are invented for the demo.",
   "term": "Spring 2027",
-  "grade_scale": { "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7, "C+": 2.3, "C": 2.0, "C-": 1.7, "D+": 1.3, "D": 1.0, "F": 0.0 },
+  "grade_scale": {
+    "A": 4.0,
+    "A-": 3.7,
+    "B+": 3.3,
+    "B": 3.0,
+    "B-": 2.7,
+    "C+": 2.3,
+    "C": 2.0,
+    "C-": 1.7,
+    "D+": 1.3,
+    "D": 1.0,
+    "F": 0.0
+  },
   "passing_grade": "D",
   "credit_load_policy": [
-    { "max_gpa_exclusive": 2.0, "max_credits": 12, "label": "academic warning" },
-    { "max_gpa_exclusive": 3.0, "max_credits": 18, "label": "regular load" },
-    { "max_gpa_exclusive": 99, "max_credits": 21, "label": "honours load" }
+    {
+      "max_gpa_exclusive": 2.0,
+      "max_credits": 12,
+      "label": "academic warning"
+    },
+    {
+      "max_gpa_exclusive": 3.0,
+      "max_credits": 18,
+      "label": "regular load"
+    },
+    {
+      "max_gpa_exclusive": 99,
+      "max_credits": 21,
+      "label": "honours load"
+    }
   ],
   "courses": [
-    { "code": "AI 301", "name": "Machine Learning", "aliases": ["ml"], "credits": 3,
-      "prerequisites": [ { "code": "MA 211", "min_grade": "C" }, { "code": "MA 221", "min_grade": "C" } ] },
-    { "code": "AI 401", "name": "Deep Learning", "aliases": ["dl", "neural networks"], "credits": 3, "min_gpa": 2.5,
-      "prerequisites": [ { "code": "AI 301", "min_grade": "B-" } ] },
-    { "code": "AI 402", "name": "Computer Vision", "aliases": ["cv", "image processing"], "credits": 3, "min_gpa": 2.3,
-      "prerequisites": [ { "code": "AI 301", "min_grade": "C+" }, { "code": "MA 211", "min_grade": "C" } ] },
-    { "code": "AI 403", "name": "Natural Language Processing", "aliases": ["nlp"], "credits": 3, "min_gpa": 2.3,
-      "prerequisites": [ { "code": "AI 301", "min_grade": "C+" } ] },
-    { "code": "DS 310", "name": "Data Visualization", "aliases": ["data viz"], "credits": 3,
-      "prerequisites": [ { "code": "MA 221", "min_grade": "C" } ] },
-    { "code": "CS 311", "name": "Database Systems", "aliases": ["databases", "db"], "credits": 3,
-      "prerequisites": [ { "code": "CS 202", "min_grade": "C" } ] },
-    { "code": "CS 321", "name": "Software Engineering", "aliases": ["se"], "credits": 3,
-      "prerequisites": [ { "code": "CS 203", "min_grade": "C" } ] },
-    { "code": "CS 331", "name": "Web Development", "aliases": ["web dev", "web programming"], "credits": 3,
-      "prerequisites": [ { "code": "CS 101", "min_grade": "C" } ] },
-    { "code": "CS 341", "name": "Operating Systems", "aliases": ["os"], "credits": 3, "min_gpa": 2.0,
-      "prerequisites": [ { "code": "CS 202", "min_grade": "C" }, { "code": "CS 231", "min_grade": "C" } ] },
-    { "code": "CS 351", "name": "Cloud Computing", "aliases": ["cloud"], "credits": 3,
-      "prerequisites": [ { "code": "CS 251", "min_grade": "C" } ] },
-    { "code": "CS 202", "name": "Data Structures", "aliases": ["ds"], "credits": 3,
-      "prerequisites": [ { "code": "CS 101", "min_grade": "C" } ] },
-    { "code": "MA 221", "name": "Probability and Statistics", "aliases": ["statistics", "probability", "stats"], "credits": 3,
-      "prerequisites": [] }
+    {
+      "code": "IN221",
+      "name": "Machine Learning",
+      "aliases": [
+        "ml"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "FAI",
+          "min_grade": "C"
+        },
+        {
+          "code": "LINALG",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "IN311",
+      "name": "Deep Learning",
+      "aliases": [
+        "dl",
+        "neural networks"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "IN221",
+          "min_grade": "B-"
+        }
+      ],
+      "min_gpa": 2.5
+    },
+    {
+      "code": "NLP",
+      "name": "Natural Language Processing",
+      "aliases": [
+        "nlp"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "IN221",
+          "min_grade": "C+"
+        }
+      ],
+      "min_gpa": 2.3
+    },
+    {
+      "code": "CV",
+      "name": "Computer Vision",
+      "aliases": [
+        "cv"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "IMGPROC",
+          "min_grade": "C+"
+        },
+        {
+          "code": "IN221",
+          "min_grade": "C"
+        }
+      ],
+      "min_gpa": 2.3
+    },
+    {
+      "code": "IMGPROC",
+      "name": "Image Processing and Pattern Recognition",
+      "aliases": [
+        "image processing",
+        "pattern recognition"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "LINALG",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "COGCOMP",
+      "name": "Cognitive Computing",
+      "aliases": [],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "NLP",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "DATAMINING",
+      "name": "Data Mining",
+      "aliases": [],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "STATDS",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "BIGDATA",
+      "name": "Big Data Analytics",
+      "aliases": [
+        "big data"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "DBDESIGN",
+          "min_grade": "C"
+        },
+        {
+          "code": "FDS",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "DBDESIGN",
+      "name": "Database Systems Design",
+      "aliases": [
+        "database systems",
+        "databases",
+        "database design",
+        "db"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "DS",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "IR",
+      "name": "Information Retrieval & Search Engines",
+      "aliases": [
+        "information retrieval",
+        "search engines"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "DBDESIGN",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "STATDS",
+      "name": "Statistics for Data Science",
+      "aliases": [],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "PROB",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "FDS",
+      "name": "Fundamentals of Data Science",
+      "aliases": [
+        "data science fundamentals"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "PROG2",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "ALGO",
+      "name": "Computing Algorithms",
+      "aliases": [
+        "algorithms"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "DS",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "SE",
+      "name": "Software Engineering",
+      "aliases": [],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "OOP",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "DS",
+      "name": "Data Structures",
+      "aliases": [],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "PROG1",
+          "min_grade": "C"
+        }
+      ]
+    },
+    {
+      "code": "PROB",
+      "name": "Probability and Statistics",
+      "aliases": [
+        "statistics",
+        "probability",
+        "stats"
+      ],
+      "credits": 3,
+      "prerequisites": []
+    },
+    {
+      "code": "FAI",
+      "name": "Fundamentals of AI",
+      "aliases": [
+        "fundamentals of artificial intelligence",
+        "intro to ai"
+      ],
+      "credits": 3,
+      "prerequisites": [
+        {
+          "code": "PROG1",
+          "min_grade": "C"
+        }
+      ]
+    }
   ]
 }

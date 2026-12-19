@@ -39,7 +39,7 @@ export function loadAdvisingData({ reload = false } = {}) {
 }
 
 const points = (data, grade) => data.scale[String(grade || "").toUpperCase()] ?? null;
-const courseLabel = (data, code) => `${data.courseNames[code] || code} (${code})`;
+const courseLabel = (data, code) => data.courseNames[code] || code;
 const round2 = n => Math.round(n * 100) / 100;
 
 export function computeGpa(student, data = loadAdvisingData()) {
@@ -333,7 +333,7 @@ export function formatAdvice(advice, { source = null } = {}) {
 
   const retakeLine = r => {
     const unlocks = r.unlocks.length ? ` It also unlocks ${r.unlocks.join(", ")}.` : "";
-    return `- ${r.name} (${r.code}), now ${r.grade}: a B would lift your GPA from ${s.gpa} to about ${r.projected_gpa_with_b}.${unlocks}`;
+    return `- ${r.name}, now ${r.grade}: a B would lift your GPA from ${s.gpa} to about ${r.projected_gpa_with_b}.${unlocks}`;
   };
 
   if (advice.mode === "load") {
@@ -369,31 +369,31 @@ export function formatAdvice(advice, { source = null } = {}) {
     const good = new Set(["recommended", "caution", "retake"]);
     for (const t of advice.targets) {
       const why = t.reasons.join("; ");
-      blocks.push(`**${t.name} (${t.code}): ${STATUS_TEXT[t.status]}.** ${why.charAt(0).toUpperCase()}${why.slice(1)}.`);
+      blocks.push(`**${t.name}: ${STATUS_TEXT[t.status]}.** ${why.charAt(0).toUpperCase()}${why.slice(1)}.`);
     }
     const okCredits = advice.targets.filter(t => good.has(t.status)).reduce((a, t) => a + t.credits, 0);
     if (advice.targets.every(t => good.has(t.status))) {
       blocks.push(`Together that is ${okCredits} credits, well within your ${advice.credit_limit.max_credits}-credit limit.`);
     } else if (advice.targets[0].alternatives.length) {
-      blocks.push(["**Better options for the rest of your load:**", ...advice.targets[0].alternatives.map(alt => `- ${alt.name} (${alt.code}): ${alt.reasons.join("; ")}`)].join("\n"));
+      blocks.push(["**Better options for the rest of your load:**", ...advice.targets[0].alternatives.map(alt => `- ${alt.name}: ${alt.reasons.join("; ")}`)].join("\n"));
     }
     return blocks.join("\n\n");
   }
 
   if (advice.target) {
     const t = advice.target;
-    blocks.push(`**${t.name} (${t.code}) for ${advice.term}: ${STATUS_TEXT[t.status]}.**`);
+    blocks.push(`**${t.name} for ${advice.term}: ${STATUS_TEXT[t.status]}.**`);
     blocks.push(`Why: ${t.reasons.join("; ")}.`);
     if (t.status !== "recommended" && t.status !== "completed" && t.alternatives.length) {
       const heading = t.status === "caution" ? "**Safer options:**" : "**Take these instead:**";
-      blocks.push([heading, ...t.alternatives.map(alt => `- ${alt.name} (${alt.code}): ${alt.reasons.join("; ")}`)].join("\n"));
+      blocks.push([heading, ...t.alternatives.map(alt => `- ${alt.name}: ${alt.reasons.join("; ")}`)].join("\n"));
     }
     return blocks.join("\n\n");
   }
 
   blocks.push([
     `**Suggested plan for ${advice.term}** (${advice.plan_credits} credits; your limit is ${advice.credit_limit.max_credits}, ${advice.credit_limit.label}):`,
-    ...advice.plan.map(c => `- **${STATUS_TEXT[c.status]}:** ${c.name} (${c.code}), because ${c.reasons.join("; ")}`)
+    ...advice.plan.map(c => `- **${STATUS_TEXT[c.status]}:** ${c.name}, because ${c.reasons.join("; ")}`)
   ].join("\n"));
   const bestRetake = advice.plan.find(c => c.status === "retake") && advice.retakes
     .filter(r => r.offered && advice.plan.some(c => c.code === r.code))
@@ -403,7 +403,7 @@ export function formatAdvice(advice, { source = null } = {}) {
   }
   const avoid = advice.avoid.filter(a => a.status === "not_recommended");
   if (avoid.length) {
-    blocks.push(["**Hold off on these for now:**", ...avoid.map(a => `- ${a.name} (${a.code}): ${a.reasons.join("; ")}`)].join("\n"));
+    blocks.push(["**Hold off on these for now:**", ...avoid.map(a => `- ${a.name}: ${a.reasons.join("; ")}`)].join("\n"));
   }
   return blocks.join("\n\n");
 }
