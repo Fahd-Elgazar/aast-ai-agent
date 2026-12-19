@@ -41,6 +41,7 @@ jobs:
       - run: npm run test:admin-proxy
       - run: npm run test:golden-cache
       - run: npm run test:routing
+      - run: npm run test:advising
 
   decision-api:
     runs-on: ubuntu-latest

@@ -249,40 +249,39 @@ const STATUS_TEXT = {
   completed: "Already completed"
 };
 
+// Markdown output: the chat UI renders answers with react-markdown, so
+// paragraphs are separated by blank lines and lists use "- ".
 export function formatAdvice(advice, { source = null } = {}) {
   const s = advice.student;
-  const lines = [];
-  const who = `${s.name} (${s.student_id}), ${s.major}, level ${s.level}`;
-  lines.push(`Advising for ${who}. Current GPA: ${s.gpa} / 4.0.`);
+  const blocks = [];
+  blocks.push(`**${s.name}** (${s.student_id}), ${s.major}, level ${s.level}. Current GPA: **${s.gpa} / 4.0**.`);
   if (source === "demo_default") {
-    lines.push("(You are not linked to a student record, so I am using the demo record. Mention a student ID such as 231000102 to switch.)");
+    blocks.push("_You are not linked to a student record, so I am using the demo record. Mention a student ID such as 231000102 to switch._");
   }
   if (s.weak_courses.length) {
-    lines.push(`Weak grades on record: ${s.weak_courses.map(w => `${w.name} ${w.grade}`).join(", ")}.`);
+    blocks.push(`Weak grades on record: ${s.weak_courses.map(w => `${w.name} ${w.grade}`).join(", ")}.`);
   }
 
   if (advice.target) {
     const t = advice.target;
-    lines.push("");
-    lines.push(`${t.name} (${t.code}) for ${advice.term}: ${STATUS_TEXT[t.status]}.`);
-    lines.push(`Why: ${t.reasons.join("; ")}.`);
+    blocks.push(`**${t.name} (${t.code}) for ${advice.term}: ${STATUS_TEXT[t.status]}.**`);
+    blocks.push(`Why: ${t.reasons.join("; ")}.`);
     if (t.status !== "recommended" && t.status !== "completed" && t.alternatives.length) {
-      lines.push("Take these instead:");
-      for (const alt of t.alternatives) lines.push(`- ${alt.name} (${alt.code}): ${alt.reasons.join("; ")}`);
+      const heading = t.status === "caution" ? "**Safer options:**" : "**Take these instead:**";
+      blocks.push([heading, ...t.alternatives.map(alt => `- ${alt.name} (${alt.code}): ${alt.reasons.join("; ")}`)].join("\n"));
     }
-    return lines.join("\n");
+    return blocks.join("\n\n");
   }
 
-  lines.push("");
-  lines.push(`Suggested plan for ${advice.term} (${advice.plan_credits} credits; your limit is ${advice.credit_limit.max_credits}, ${advice.credit_limit.label}):`);
-  for (const c of advice.plan) lines.push(`- ${STATUS_TEXT[c.status]}: ${c.name} (${c.code}), because ${c.reasons.join("; ")}`);
+  blocks.push([
+    `**Suggested plan for ${advice.term}** (${advice.plan_credits} credits; your limit is ${advice.credit_limit.max_credits}, ${advice.credit_limit.label}):`,
+    ...advice.plan.map(c => `- **${STATUS_TEXT[c.status]}:** ${c.name} (${c.code}), because ${c.reasons.join("; ")}`)
+  ].join("\n"));
   const avoid = advice.avoid.filter(a => a.status === "not_recommended");
   if (avoid.length) {
-    lines.push("");
-    lines.push("Hold off on these for now:");
-    for (const a of avoid) lines.push(`- ${a.name} (${a.code}): ${a.reasons.join("; ")}`);
+    blocks.push(["**Hold off on these for now:**", ...avoid.map(a => `- ${a.name} (${a.code}): ${a.reasons.join("; ")}`)].join("\n"));
   }
-  return lines.join("\n");
+  return blocks.join("\n\n");
 }
 
 export function buildAdvisingAnswer({ query, authStudentId = null, rememberedStudentId = null } = {}) {
