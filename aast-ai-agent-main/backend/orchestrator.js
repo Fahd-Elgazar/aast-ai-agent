@@ -890,13 +890,15 @@ async function handleChatbotQuery(req, res) {
       ? buildAdvisingAnswer({
           query: originalQuery,
           authStudentId: req.auth?.role === "student" ? req.auth.studentId : null,
-          rememberedStudentId: convo?.advisingStudentId || null
+          rememberedStudentId: convo?.advisingStudentId || null,
+          inAdvisingConversation: convo?.lastRoute === "ADVISING"
         })
       : null;
     if (advising) {
       console.log(`[ADVISING][${requestId}] student=${advising.studentId} source=${advising.studentSource} target=${advising.intent.targetCourse?.code || "plan"}`);
       incrementMetric("student_advising_hits");
       convo.advisingStudentId = advising.studentId;
+      convo.lastRoute = "ADVISING";
       logToFile(`USER [${conversationId}]: ${originalQuery}`);
       await pushTurn(conversationId, convo, "user", originalQuery, { ownerId });
       await pushTurn(conversationId, convo, "assistant", advising.answer, { ownerId });

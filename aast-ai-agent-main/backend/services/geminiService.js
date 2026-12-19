@@ -100,20 +100,36 @@ function sanitizePromptForExternalSynthesis(prompt) {
     .trim();
 }
 
-function buildGenerationConfig(options = {}) {
-  const config = {
-    candidateCount: 1,
-    temperature: clampNumber(options.temperature, 0, 1, 0.15),
-    topP: clampNumber(options.top_p ?? options.topP, 0.05, 1, 0.8),
-  };
+// Generation families differ in which knobs they accept:
+// - gemini-2.x: temperature/topP plus thinkingConfig.thinkingBudget.
+// - gemini-3.x: temperature/topP plus thinkingConfig.thinkingLevel.
+// - gemini-4.x: thinkingLevel only; temperature/topP/topK are rejected (HTTP 400).
+export function geminiModelGeneration(model = getModel()) {
+  const match = /^gemini-(\d+)/i.exec(String(model || "").trim());
+  return match ? Number(match[1]) : 2;
+}
+
+export function buildGenerationConfig(options = {}, model = getModel()) {
+  const generation = geminiModelGeneration(model);
+  const config = { candidateCount: 1 };
+
+  if (generation < 4) {
+    config.temperature = clampNumber(options.temperature, 0, 1, 0.15);
+    config.topP = clampNumber(options.top_p ?? options.topP, 0.05, 1, 0.8);
+  }
 
   const maxOutputTokens = Number.parseInt(options.num_predict ?? options.maxOutputTokens, 10);
   if (Number.isFinite(maxOutputTokens) && maxOutputTokens > 0) {
-    config.maxOutputTokens = Math.min(Math.max(maxOutputTokens, 64), 2048);
+    // On thinking-level models the cap covers thinking and output together.
+    const ceiling = generation >= 3 ? 4096 : 2048;
+    const floor = generation >= 3 ? 512 : 64;
+    config.maxOutputTokens = Math.min(Math.max(maxOutputTokens, floor), ceiling);
   }
 
   if (options.disableThinking === true) {
-    config.thinkingConfig = { thinkingBudget: 0 };
+    config.thinkingConfig = generation >= 3
+      ? { thinkingLevel: stringFromEnv(["GEMINI_THINKING_LEVEL"], "low") }
+      : { thinkingBudget: 0 };
   }
 
   return config;
@@ -194,7 +210,7 @@ export async function generateGeminiSynthesis({
             parts: [{ text: cleanPrompt }],
           },
         ],
-        generationConfig: buildGenerationConfig(options),
+        generationConfig: buildGenerationConfig(options, model),
       }),
       signal: controller.signal,
     });

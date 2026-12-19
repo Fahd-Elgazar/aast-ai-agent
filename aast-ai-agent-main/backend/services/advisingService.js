@@ -127,9 +127,17 @@ function evaluateCourse(course, grades, gpa, data) {
 }
 
 const MAX_PLAN_COURSES = 5;
+
+// GPA if one course's latest grade were replaced (retake projection).
+export function projectGpa(student, code, grade, data = loadAdvisingData()) {
+  const grades = latestGrades(student);
+  grades.set(code, grade);
+  const values = [...grades.values()].map(g => points(data, g)).filter(v => v !== null);
+  return values.length ? round2(values.reduce((a, b) => a + b, 0) / values.length) : null;
+}
 const STATUS_ORDER = { retake: 0, recommended: 1, caution: 2 };
 
-export function adviseStudent(studentId, { targetCourse = null } = {}, data = loadAdvisingData()) {
+export function adviseStudent(studentId, { targetCourse = null, targetCourses = null, mode = null } = {}, data = loadAdvisingData()) {
   const record = getStudentRecord(studentId, data);
   if (!record) return null;
   const grades = latestGrades(data.students.get(record.student_id));
@@ -155,26 +163,35 @@ export function adviseStudent(studentId, { targetCourse = null } = {}, data = lo
     credits += c.credits;
   }
 
-  let target = null;
-  if (targetCourse) {
-    const found = evaluations.find(e => e.code === targetCourse.code);
-    if (found) {
-      target = {
-        ...found,
-        alternatives: plan.filter(p => p.code !== found.code).slice(0, 3)
-      };
-    }
-  }
+  const wanted = (targetCourses && targetCourses.length ? targetCourses : targetCourse ? [targetCourse] : [])
+    .map(t => evaluations.find(e => e.code === t.code))
+    .filter(Boolean);
+  const wantedCodes = new Set(wanted.map(w => w.code));
+  const alternatives = plan.filter(p => !wantedCodes.has(p.code)).slice(0, 3);
+  const target = wanted.length ? { ...wanted[0], alternatives } : null;
+  const targets = wanted.map(w => ({ ...w, alternatives }));
+
+  const rawStudent = data.students.get(record.student_id);
+  const offeredCodes = new Set(data.courses.map(c => c.code));
+  const retakes = record.weak_courses.map(w => ({
+    ...w,
+    offered: offeredCodes.has(w.code),
+    projected_gpa_with_b: projectGpa(rawStudent, w.code, "B", data),
+    unlocks: data.courses.filter(c => (c.prerequisites || []).some(p => p.code === w.code)).map(c => c.name)
+  }));
 
   return {
     term: data.term,
+    mode: mode || (targetCourse ? "course" : "plan"),
+    retakes,
     student: record,
     credit_limit: load,
     plan,
     plan_credits: credits,
     avoid: evaluations.filter(e => e.status === "not_recommended" || e.status === "not_eligible"),
     evaluations,
-    target
+    target,
+    targets
   };
 }
 
@@ -195,42 +212,94 @@ const NEXT_TERM_RE = /\bnext\s+(semester|term)\b/i;
 // policy pipeline instead of answering from the stored record.
 const STATED_GPA_RE = /\b(gpa|cgpa)\s*(is|of|=|:)?\s*-?\d/i;
 const STUDENT_ID_RE = /\b(\d{9})\b/;
+// Conversational phrasings students actually use.
+const GOOD_IDEA_RE = /\b(is it (a )?(good|bad|smart|wise|safe|risky) (idea|move|choice)|good idea|bad idea|do you think i (can|should|could)|can i handle|am i ready|i'?m (thinking|planning) (of|about|to)|i am (thinking|planning) (of|about|to)|i want to (take|register|enrol+|do)|worth (taking|registering)|too (hard|much) for me|ready for)\b/i;
+const RETAKE_RE = /\b(retake|re-take|repeat|redo|re-register)\b/i;
+const LOAD_RE = /\bhow many (credits?|credit hours|hours|courses|subjects)\b[^?]*\b(can|should|may|am i allowed to)\s+i\b|\bmy (credit|course) (limit|load)\b|\bmax(imum)? (credits?|credit hours|load) (for|can) (me|i)\b/i;
+const REGISTRATION_RE = /\bregistration\b[^?]*\b(what|which|help|suggest|advice|recommend)\b|\b(help|plan) me (with|for) (my )?registration\b/i;
+const FIRST_PERSON_RE = /\b(i|i'm|im|my|me)\b/i;
 
 export function isAdvisingEnabled() {
   return String(process.env.ADVISING_ENABLED ?? "true").toLowerCase() !== "false";
 }
 
-export function detectAdvisingIntent(query) {
+const FOLLOWUP_RE = /\b(instead|what else|other (options|courses|subjects)|alternatives?|what about|how about|then what|which (ones?|courses|subjects)|and if|what if)\b/i;
+const OPEN_QUESTION_RE = /\b(what|which)\b[^?]*\b(should|do you|focus|suggest|recommend|plan)\b|\bfocus on\b/i;
+
+export function detectAdvisingIntent(query, { inAdvisingConversation = false } = {}) {
   const text = String(query || "");
   if (!text.trim()) return null;
   if (STATED_GPA_RE.test(text)) return null;
   const idMatch = text.match(STUDENT_ID_RE);
   const action = ACTION_RE.test(text);
+  const firstPerson = FIRST_PERSON_RE.test(text);
+  const found = findCoursesInQuery(text);
+  const retake = firstPerson && RETAKE_RE.test(text);
+  const load = LOAD_RE.test(text);
+  const followUp = inAdvisingConversation &&
+    (FOLLOWUP_RE.test(text) || (found.courses.length > 0 && text.length <= 80) || (firstPerson && action));
   const hit =
     BASED_ON_RECORD_RE.test(text) ||
     ADVISE_ME_RE.test(text) ||
     (SHOULD_I_RE.test(text) && !WH_SHOULD_I_RE.test(text)) ||
     (WHAT_SHOULD_I_RE.test(text) && NEXT_TERM_RE.test(text)) ||
     (PERSONAL_RECORD_RE.test(text) && action) ||
-    (Boolean(idMatch) && action);
+    (Boolean(idMatch) && action) ||
+    (GOOD_IDEA_RE.test(text) && (found.courses.length > 0 || NEXT_TERM_RE.test(text))) ||
+    retake ||
+    load ||
+    (firstPerson && REGISTRATION_RE.test(text)) ||
+    followUp;
   if (!hit) return null;
+  // An open "what should I focus on" question gets the whole plan even if a
+  // course is mentioned as background ("I failed statistics...").
+  const courses = OPEN_QUESTION_RE.test(text) && !found.afterVerb ? [] : found.courses;
+  const insteadOnly = FOLLOWUP_RE.test(text) && /\binstead|alternatives?|other (options|courses|subjects)|what else\b/i.test(text) && !courses.length;
+  const mode = load ? "load" : retake ? "retake" : courses.length && !insteadOnly ? "course" : "plan";
   return {
     type: "STUDENT_ADVISING",
+    mode,
     studentId: idMatch ? idMatch[1] : null,
-    targetCourse: findCourseInQuery(text)
+    targetCourse: mode === "load" ? null : courses[0] || null,
+    targetCourses: mode === "load" ? [] : courses
   };
 }
 
-export function findCourseInQuery(query, data = loadAdvisingData()) {
-  const text = ` ${String(query || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ")} `;
-  let best = null;
+// Courses the student is asking about. The wanted courses are the ones after
+// the last action verb ("I got a D in ML, should I take Deep Learning and
+// Computer Vision?"); without a verb, the last course named.
+export function findCoursesInQuery(query, data = loadAdvisingData()) {
+  const text = ` ${String(query || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ")} `;
+  const matches = [];
   for (const course of data.courses) {
     const names = [course.name, course.code, ...(course.aliases || [])].map(n => n.toLowerCase());
     for (const name of names) {
-      if (text.includes(` ${name} `) && (!best || name.length > best.len)) best = { code: course.code, name: course.name, len: name.length };
+      let from = 0;
+      let at;
+      while ((at = text.indexOf(` ${name} `, from)) !== -1) {
+        matches.push({ code: course.code, name: course.name, at, len: name.length });
+        from = at + 1;
+      }
     }
   }
-  return best ? { code: best.code, name: best.name } : null;
+  if (!matches.length) return { courses: [], afterVerb: false };
+  const kept = matches
+    .filter(m => !matches.some(o => o !== m && o.len > m.len && o.at <= m.at && o.at + o.len >= m.at + m.len))
+    .sort((a, b) => a.at - b.at);
+  const verb = /\b(take|taking|register|registering|enrol+|enrol+ing|retake|retaking|repeat|handle|join|start|go for|go straight to|ready for|about|with)\b/g;
+  let lastVerb = -1;
+  let m;
+  while ((m = verb.exec(text)) !== null) {
+    if (kept.some(k => k.at > m.index)) lastVerb = m.index;
+  }
+  const picked = lastVerb >= 0 ? kept.filter(k => k.at > lastVerb) : [kept[kept.length - 1]];
+  const unique = [];
+  for (const k of picked) if (!unique.some(u => u.code === k.code)) unique.push({ code: k.code, name: k.name });
+  return { courses: unique, afterVerb: lastVerb >= 0 };
+}
+
+export function findCourseInQuery(query, data = loadAdvisingData()) {
+  return findCoursesInQuery(query, data).courses[0] || null;
 }
 
 export function resolveAdvisingStudentId({ authStudentId, queryStudentId, rememberedStudentId } = {}, data = loadAdvisingData()) {
@@ -262,6 +331,55 @@ export function formatAdvice(advice, { source = null } = {}) {
     blocks.push(`Weak grades on record: ${s.weak_courses.map(w => `${w.name} ${w.grade}`).join(", ")}.`);
   }
 
+  const retakeLine = r => {
+    const unlocks = r.unlocks.length ? ` It also unlocks ${r.unlocks.join(", ")}.` : "";
+    return `- ${r.name} (${r.code}), now ${r.grade}: a B would lift your GPA from ${s.gpa} to about ${r.projected_gpa_with_b}.${unlocks}`;
+  };
+
+  if (advice.mode === "load") {
+    const l = advice.credit_limit;
+    const why = s.gpa < 2.0
+      ? "because your GPA is under 2.0, which puts you on academic warning"
+      : s.gpa < 3.0 ? "for a GPA between 2.0 and 3.0" : "because your GPA is 3.0 or higher";
+    blocks.push(`**You can register up to ${l.max_credits} credit hours in ${advice.term}** (${l.label}), ${why}.`);
+    blocks.push(`A plan that fits: ${advice.plan.map(c => c.name).join(", ")} (${advice.plan_credits} credits).`);
+    return blocks.join("\n\n");
+  }
+
+  if (advice.mode === "retake") {
+    const target = advice.target && advice.retakes.find(r => r.code === advice.target.code);
+    const offered = advice.retakes.filter(r => r.offered);
+    if (target) {
+      blocks.push(target.offered
+        ? `**Yes, retake ${target.name} in ${advice.term}.**`
+        : `**${target.name} is not offered in ${advice.term}, so it cannot be retaken this semester.**`);
+      blocks.push(retakeLine(target));
+    } else if (offered.length) {
+      blocks.push(`**Courses worth retaking in ${advice.term}:**\n${offered.map(retakeLine).join("\n")}`);
+    } else {
+      blocks.push(`You have no weak grades in courses offered in ${advice.term}, so there is nothing to retake.`);
+    }
+    if (advice.target && !target && advice.target.status) {
+      blocks.push(`About ${advice.target.name}: ${STATUS_TEXT[advice.target.status]}, because ${advice.target.reasons.join("; ")}.`);
+    }
+    return blocks.join("\n\n");
+  }
+
+  if (advice.targets && advice.targets.length > 1) {
+    const good = new Set(["recommended", "caution", "retake"]);
+    for (const t of advice.targets) {
+      const why = t.reasons.join("; ");
+      blocks.push(`**${t.name} (${t.code}): ${STATUS_TEXT[t.status]}.** ${why.charAt(0).toUpperCase()}${why.slice(1)}.`);
+    }
+    const okCredits = advice.targets.filter(t => good.has(t.status)).reduce((a, t) => a + t.credits, 0);
+    if (advice.targets.every(t => good.has(t.status))) {
+      blocks.push(`Together that is ${okCredits} credits, well within your ${advice.credit_limit.max_credits}-credit limit.`);
+    } else if (advice.targets[0].alternatives.length) {
+      blocks.push(["**Better options for the rest of your load:**", ...advice.targets[0].alternatives.map(alt => `- ${alt.name} (${alt.code}): ${alt.reasons.join("; ")}`)].join("\n"));
+    }
+    return blocks.join("\n\n");
+  }
+
   if (advice.target) {
     const t = advice.target;
     blocks.push(`**${t.name} (${t.code}) for ${advice.term}: ${STATUS_TEXT[t.status]}.**`);
@@ -277,6 +395,12 @@ export function formatAdvice(advice, { source = null } = {}) {
     `**Suggested plan for ${advice.term}** (${advice.plan_credits} credits; your limit is ${advice.credit_limit.max_credits}, ${advice.credit_limit.label}):`,
     ...advice.plan.map(c => `- **${STATUS_TEXT[c.status]}:** ${c.name} (${c.code}), because ${c.reasons.join("; ")}`)
   ].join("\n"));
+  const bestRetake = advice.plan.find(c => c.status === "retake") && advice.retakes
+    .filter(r => r.offered && advice.plan.some(c => c.code === r.code))
+    .sort((a, b) => b.projected_gpa_with_b - a.projected_gpa_with_b)[0];
+  if (bestRetake) {
+    blocks.push(`If you get a B in the ${bestRetake.name} retake, your GPA goes from ${s.gpa} to about ${bestRetake.projected_gpa_with_b}.`);
+  }
   const avoid = advice.avoid.filter(a => a.status === "not_recommended");
   if (avoid.length) {
     blocks.push(["**Hold off on these for now:**", ...avoid.map(a => `- ${a.name} (${a.code}): ${a.reasons.join("; ")}`)].join("\n"));
@@ -284,8 +408,8 @@ export function formatAdvice(advice, { source = null } = {}) {
   return blocks.join("\n\n");
 }
 
-export function buildAdvisingAnswer({ query, authStudentId = null, rememberedStudentId = null } = {}) {
-  const intent = detectAdvisingIntent(query);
+export function buildAdvisingAnswer({ query, authStudentId = null, rememberedStudentId = null, inAdvisingConversation = false } = {}) {
+  const intent = detectAdvisingIntent(query, { inAdvisingConversation });
   if (!intent) return null;
   const resolved = resolveAdvisingStudentId({
     authStudentId,
@@ -293,7 +417,7 @@ export function buildAdvisingAnswer({ query, authStudentId = null, rememberedStu
     rememberedStudentId
   });
   if (!resolved) return null;
-  const advice = adviseStudent(resolved.studentId, { targetCourse: intent.targetCourse });
+  const advice = adviseStudent(resolved.studentId, { targetCourse: intent.targetCourse, targetCourses: intent.targetCourses, mode: intent.mode });
   if (!advice) return null;
   return {
     intent,

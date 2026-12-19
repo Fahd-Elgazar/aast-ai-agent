@@ -1,26 +1,48 @@
-// The 8 advising demo questions (docs/ADVISING_DEMO_QUESTIONS.md), asked in
-// order in one guest conversation, must give these answers.
+// The 8 advising demo questions (docs/ADVISING_DEMO_QUESTIONS.md): three short
+// conversations as a guest would have them. Each conversation starts fresh.
 import assert from "node:assert/strict";
 import { buildAdvisingAnswer } from "../services/advisingService.js";
 
-const cases = [
-  ["Should I take Deep Learning next semester?", "231000101", /Deep Learning \(AI 401\) for Spring 2027: Not recommended/, /Machine Learning \(AI 301\) is D/],
-  ["What courses should I take next semester based on my grades?", "231000101", /Retake:\*\* Machine Learning/, /Hold off on these/],
-  ["Should I take Natural Language Processing next semester?", "231000101", /Natural Language Processing \(AI 403\) for Spring 2027: Not recommended/, /at least C\+/],
-  ["Should I take Operating Systems next semester?", "231000101", /Operating Systems \(CS 341\) for Spring 2027: OK, but be careful/, /Computer Organization/],
-  ["I am student 231000102, should I take Deep Learning next semester?", "231000102", /Deep Learning \(AI 401\) for Spring 2027: Recommended/, /A in Machine Learning/],
-  ["What courses should I take next semester? My ID is 231000102", "231000102", /limit is 21, honours load/, /Recommended:\*\* Computer Vision/],
-  ["Advise me based on my grades, my student ID is 231000103", "231000103", /limit is 12, academic warning/, /Retake:\*\* Probability and Statistics/],
-  ["Should I take Database Systems next semester? My ID is 231000103", "231000103", /Database Systems \(CS 311\) for Spring 2027: Not recommended/, /Data Structures \(CS 202\) is D/]
+const conversations = [
+  [
+    ["I got a D in machine learning last term and honestly I'm worried. Is it a bad idea to register deep learning next semester?", "231000101",
+      /Deep Learning \(AI 401\) for Spring 2027: Not recommended/, /Machine Learning \(AI 301\) is D/],
+    ["ok so what do you think I should register instead?", "231000101",
+      /Suggested plan for Spring 2027/, /GPA goes from 2\.3 to about 2\.48/],
+    ["do I need to retake machine learning?", "231000101",
+      /Yes, retake Machine Learning/, /unlocks Deep Learning/],
+    ["how many credit hours can I register next semester?", "231000101",
+      /up to 18 credit hours/, /A plan that fits/]
+  ],
+  [
+    ["Hi, my ID is 231000102. I did well in ML, am I ready for deep learning and computer vision together?", "231000102",
+      /Deep Learning \(AI 401\): Recommended/, /Computer Vision \(AI 402\): Recommended/],
+    ["I'm thinking of taking natural language processing too, is that too much for me?", "231000102",
+      /Natural Language Processing \(AI 403\) for Spring 2027: Recommended/, /A in Machine Learning/]
+  ],
+  [
+    ["My ID is 231000103, I failed statistics and my GPA dropped a lot. What should I focus on next semester?", "231000103",
+      /limit is 12, academic warning/, /Retake:\*\* Probability and Statistics/],
+    ["what about database systems?", "231000103",
+      /Database Systems \(CS 311\) for Spring 2027: Not recommended/, /Data Structures \(CS 202\) is D/]
+  ]
 ];
 
-let remembered = null;
-for (const [query, student, verdict, detail] of cases) {
-  const result = buildAdvisingAnswer({ query, authStudentId: null, rememberedStudentId: remembered });
-  assert.ok(result, `no advising answer for: ${query}`);
-  assert.equal(result.studentId, student, query);
-  assert.match(result.answer, verdict, query);
-  assert.match(result.answer, detail, query);
-  remembered = result.studentId;
+let count = 0;
+for (const turns of conversations) {
+  let remembered = null;
+  let inAdvising = false;
+  for (const [query, student, verdict, detail] of turns) {
+    const result = buildAdvisingAnswer({ query, rememberedStudentId: remembered, inAdvisingConversation: inAdvising });
+    assert.ok(result, `no advising answer for: ${query}`);
+    assert.equal(result.studentId, student, query);
+    assert.match(result.answer, verdict, query);
+    assert.match(result.answer, detail, query);
+    remembered = result.studentId;
+    inAdvising = true;
+    count++;
+  }
 }
-console.log(`advisingDemoQuestions.test.js passed ${cases.length} demo questions`);
+// A course name alone is only advising inside an advising conversation.
+assert.equal(buildAdvisingAnswer({ query: "what about database systems?" }), null);
+console.log(`advisingDemoQuestions.test.js passed ${count} demo questions`);
