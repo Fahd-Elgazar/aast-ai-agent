@@ -1,7 +1,7 @@
 // Grade-based course advising.
 //
-// Reads a student's transcript (demo records in data/advising/students.json),
-// checks next semester's offerings (data/advising/offerings.json) against
+// Reads a student's transcript (demo records in config/advising/students.json),
+// checks next semester's offerings (config/advising/offerings.json) against
 // prerequisite grades, GPA thresholds and the credit-load policy, and returns
 // a deterministic plan: what to take, what to avoid and why, and what to take
 // instead. No LLM is involved, so the advice is reproducible and every reason
@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "advising");
+const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "config", "advising");
 
 let cache = null;
 

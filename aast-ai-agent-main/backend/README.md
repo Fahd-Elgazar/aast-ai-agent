@@ -17,8 +17,8 @@ Copy `.env.example` to `.env` and replace the required placeholders before start
 Personal questions such as "Should I take Deep Learning next semester?" or
 "What courses should I take next semester based on my grades?" are answered by
 `services/advisingService.js` before the general router (route `ADVISING`).
-It reads the student's transcript from `data/advising/students.json` (fictional
-records), checks `data/advising/offerings.json` (fictional Spring 2027
+It reads the student's transcript from `config/advising/students.json` (fictional
+records), checks `config/advising/offerings.json` (fictional Spring 2027
 offerings) for prerequisite minimum grades, GPA thresholds and the credit-load
 policy, and returns a plan with reasons and alternatives. No LLM is used, and
 the humanizer leaves these answers verbatim.

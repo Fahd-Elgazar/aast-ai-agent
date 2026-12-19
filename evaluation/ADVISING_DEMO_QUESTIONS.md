@@ -2,7 +2,7 @@
 
 The advisor answers personal "what should I take" questions from a student's
 grades and next semester's open courses. All student records and courses are
-fictional demo data (`aast-ai-agent-main/backend/data/advising/`).
+fictional demo data (`aast-ai-agent-main/backend/config/advising/`).
 
 ## Demo students
 
