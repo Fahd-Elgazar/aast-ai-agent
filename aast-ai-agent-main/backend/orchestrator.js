@@ -15,6 +15,7 @@ import decisionAdminRouter from "./routes/decisionAdmin.js";
 import createAuthRouter from "./routes/auth.js";
 import createConversationsRouter from "./routes/conversations.js";
 import createHealthRouter from "./routes/health.js";
+import createAdvisingRouter from "./routes/advising.js";
 import { requireAuth } from "./middleware/auth.js";
 import { searchFAQ } from "./faqService.js";
 import { checkGreeting } from "./greetings.js";
@@ -71,6 +72,7 @@ import {
   buildConversationMetaResponse,
   detectMetaConversationIntent
 } from "./services/conversationMetaIntent.js";
+import { buildAdvisingAnswer, isAdvisingEnabled } from "./services/advisingService.js";
 import {
   buildIntentScopedQuery,
   buildLightConversationalResponse,
@@ -264,6 +266,7 @@ if (!global.neo4jInitialized) {
 // Routes
 app.use("/api/decision", decisionRouter);
 app.use("/api/decision/admin", decisionAdminRouter);
+app.use("/api/advising", requireAuth, createAdvisingRouter());
 
 /* ============================================================
    CONVERSATION MEMORY & CACHE (PERSISTENT CHAT HISTORY)
@@ -877,6 +880,77 @@ async function handleChatbotQuery(req, res) {
         response_tier: "CONVERSATION_META",
         query_normalization: normalizationTrace,
         route_diagnostics: metaRouteDiagnostics
+      }));
+    }
+
+    // Grade-based course advising: answered from the student's record and
+    // next semester's offerings, before the general router. Narrow intent
+    // match; set ADVISING_ENABLED=false to turn it off.
+    const advising = isAdvisingEnabled()
+      ? buildAdvisingAnswer({
+          query: originalQuery,
+          authStudentId: req.auth?.role === "student" ? req.auth.studentId : null,
+          rememberedStudentId: convo?.advisingStudentId || null
+        })
+      : null;
+    if (advising) {
+      console.log(`[ADVISING][${requestId}] student=${advising.studentId} source=${advising.studentSource} target=${advising.intent.targetCourse?.code || "plan"}`);
+      incrementMetric("student_advising_hits");
+      convo.advisingStudentId = advising.studentId;
+      logToFile(`USER [${conversationId}]: ${originalQuery}`);
+      await pushTurn(conversationId, convo, "user", originalQuery, { ownerId });
+      await pushTurn(conversationId, convo, "assistant", advising.answer, { ownerId });
+      const advisingDiagnostics = {
+        final_route: "ADVISING",
+        route_chosen: "ADVISING",
+        route_reasoning: "Personal course-advising question answered from the student record and next-semester offerings.",
+        brain_router_bypassed: true,
+        query_normalization: normalizationTrace
+      };
+      writeRoutingAudit({
+        requestId,
+        cid: conversationId,
+        query,
+        originalQuery,
+        final_route: "ADVISING",
+        confidence: 1,
+        response_tier: "ADVISING",
+        latency_ms: Date.now() - requestStartTime,
+        degraded_services: [],
+        fallback_triggers: [],
+        failure_diagnostics: [],
+        bypassed: ["BrainRouter", "Neo4j", "RAG", "Gemini", "Ollama", "UnifiedSynthesis"]
+      });
+      return res.json(responseFormatter.format({
+        answer: advising.answer,
+        final_answer: advising.answer,
+        confidence: 1,
+        route: "ADVISING",
+        sources: ["ADVISING"],
+        used_facts: [],
+        missing_information: [],
+        graph: { nodes: [], links: [] },
+        metadata: { advising: {
+          student_id: advising.studentId,
+          student_source: advising.studentSource,
+          term: advising.advice.term,
+          gpa: advising.advice.student.gpa,
+          credit_limit: advising.advice.credit_limit,
+          plan: advising.advice.plan,
+          avoid: advising.advice.avoid,
+          target: advising.advice.target,
+          demo_record: true
+        } },
+        explainability: { deterministic: true, student_advising: true, llm_bypassed: true },
+        reasoning: "Rule-based advising over prerequisite grades, GPA thresholds and the credit-load policy."
+      }, conversationId, requestId, {
+        degraded_services: [],
+        subsystem_health: {},
+        latency_ms: Date.now() - requestStartTime,
+        routing_confidence: 1,
+        response_tier: "ADVISING",
+        query_normalization: normalizationTrace,
+        route_diagnostics: advisingDiagnostics
       }));
     }
 

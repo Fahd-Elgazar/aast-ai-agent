@@ -1,0 +1,37 @@
+{
+  "_note": "DEMO DATA. Fictional next-semester course offerings for the grade-based advising feature. Not official AAST data.",
+  "term": "Spring 2027",
+  "grade_scale": { "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7, "C+": 2.3, "C": 2.0, "C-": 1.7, "D+": 1.3, "D": 1.0, "F": 0.0 },
+  "passing_grade": "D",
+  "credit_load_policy": [
+    { "max_gpa_exclusive": 2.0, "max_credits": 12, "label": "academic warning" },
+    { "max_gpa_exclusive": 3.0, "max_credits": 18, "label": "regular load" },
+    { "max_gpa_exclusive": 99, "max_credits": 21, "label": "honours load" }
+  ],
+  "courses": [
+    { "code": "AI 301", "name": "Machine Learning", "aliases": ["ml"], "credits": 3,
+      "prerequisites": [ { "code": "MA 211", "min_grade": "C" }, { "code": "MA 221", "min_grade": "C" } ] },
+    { "code": "AI 401", "name": "Deep Learning", "aliases": ["dl", "neural networks"], "credits": 3, "min_gpa": 2.5,
+      "prerequisites": [ { "code": "AI 301", "min_grade": "B-" } ] },
+    { "code": "AI 402", "name": "Computer Vision", "aliases": ["cv", "image processing"], "credits": 3, "min_gpa": 2.3,
+      "prerequisites": [ { "code": "AI 301", "min_grade": "C+" }, { "code": "MA 211", "min_grade": "C" } ] },
+    { "code": "AI 403", "name": "Natural Language Processing", "aliases": ["nlp"], "credits": 3, "min_gpa": 2.3,
+      "prerequisites": [ { "code": "AI 301", "min_grade": "C+" } ] },
+    { "code": "DS 310", "name": "Data Visualization", "aliases": ["data viz"], "credits": 3,
+      "prerequisites": [ { "code": "MA 221", "min_grade": "C" } ] },
+    { "code": "CS 311", "name": "Database Systems", "aliases": ["databases", "db"], "credits": 3,
+      "prerequisites": [ { "code": "CS 202", "min_grade": "C" } ] },
+    { "code": "CS 321", "name": "Software Engineering", "aliases": ["se"], "credits": 3,
+      "prerequisites": [ { "code": "CS 203", "min_grade": "C" } ] },
+    { "code": "CS 331", "name": "Web Development", "aliases": ["web dev", "web programming"], "credits": 3,
+      "prerequisites": [ { "code": "CS 101", "min_grade": "C" } ] },
+    { "code": "CS 341", "name": "Operating Systems", "aliases": ["os"], "credits": 3, "min_gpa": 2.0,
+      "prerequisites": [ { "code": "CS 202", "min_grade": "C" }, { "code": "CS 231", "min_grade": "C" } ] },
+    { "code": "CS 351", "name": "Cloud Computing", "aliases": ["cloud"], "credits": 3,
+      "prerequisites": [ { "code": "CS 251", "min_grade": "C" } ] },
+    { "code": "CS 202", "name": "Data Structures", "aliases": ["ds"], "credits": 3,
+      "prerequisites": [ { "code": "CS 101", "min_grade": "C" } ] },
+    { "code": "MA 221", "name": "Probability and Statistics", "aliases": ["statistics", "probability", "stats"], "credits": 3,
+      "prerequisites": [] }
+  ]
+}
