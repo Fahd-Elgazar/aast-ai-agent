@@ -446,7 +446,8 @@ export function buildLightConversationalResponse(intent, { conversationMemory = 
       "- **Programs and courses**: the Intelligent Systems and Data Science programs, their courses, codes, credits and prerequisites.",
       "- **People**: who teaches a course, the dean, and other college roles.",
       "- **Rules and policies**: scholarships, academic probation and the academic calendar, with the source cited.",
-      "- **Choosing a major**: tell me your high school percentage, budget and interests and I'll recommend a program and its career roadmap.",
+      "- **Careers**: the career roles each program and course leads to.",
+      "- **Choosing a major**: tell me your high school percentage and budget and I'll recommend a program.",
       "- **Course advising**: ask something like \"Should I take Deep Learning next semester?\" and I'll check your grades and suggest what to register.",
       "",
       "What would you like to start with?"

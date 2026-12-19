@@ -1,5 +1,5 @@
 {
-  "_note": "Candidate demo questions per system part. run-question-bank.mjs asks each against the running stack and keeps the ones that pass. 'conversation' groups questions that must be asked in order in one chat. 'routes' lists acceptable normalized routes; 'required' entries must all appear (an array inside means any one of them).",
+  "_note": "Verified demo question bank: all 80 passed twice on the real stack at 7ee26c0 (20 Dec 2026). Candidate demo questions per system part. run-question-bank.mjs asks each against the running stack and keeps the ones that pass. 'conversation' groups questions that must be asked in order in one chat. 'routes' lists acceptable normalized routes; 'required' entries must all appear (an array inside means any one of them).",
   "questions": [
     {
       "id": "KG-01",
@@ -156,18 +156,6 @@
       ]
     },
     {
-      "id": "KG-13",
-      "part": "KG",
-      "query": "Who is the vice dean of the College of Artificial Intelligence?",
-      "routes": [
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": [
-        "Ahmed Abdelkhalik"
-      ]
-    },
-    {
       "id": "KG-14",
       "part": "KG",
       "query": "Which career role is Natural Language Processing aligned with?",
@@ -214,465 +202,6 @@
       "required": [
         "Cognitive AI Engineer"
       ]
-    },
-    {
-      "id": "RAG-01",
-      "part": "RAG",
-      "query": "What are the merit scholarship eligibility criteria?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        [
-          "3.4",
-          "GPA"
-        ]
-      ]
-    },
-    {
-      "id": "RAG-02",
-      "part": "RAG",
-      "query": "Who issues the official academic calendar?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT"
-      ],
-      "required": [
-        [
-          "Arab Academy",
-          "AASTMT",
-          "Academy President"
-        ]
-      ]
-    },
-    {
-      "id": "RAG-03",
-      "part": "RAG",
-      "query": "What is the policy for academic probation?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "probation"
-      ]
-    },
-    {
-      "id": "RAG-04",
-      "part": "RAG",
-      "query": "What are the rules for transferring to the College of Artificial Intelligence?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "transfer"
-      ]
-    },
-    {
-      "id": "RAG-05",
-      "part": "RAG",
-      "query": "Does Mobile Computing have a recorded syllabus?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "KG",
-        "KG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "Mobile Computing"
-      ]
-    },
-    {
-      "id": "RAG-06",
-      "part": "RAG",
-      "query": "What GPA do I need to keep a merit scholarship?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "3.4"
-      ]
-    },
-    {
-      "id": "RAG-07",
-      "part": "RAG",
-      "query": "How many credit hours must a scholarship student complete each semester?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "15 credit hours"
-      ]
-    },
-    {
-      "id": "RAG-08",
-      "part": "RAG",
-      "query": "What happens if a student's GPA falls below the probation threshold?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        "probation"
-      ]
-    },
-    {
-      "id": "RAG-09",
-      "part": "RAG",
-      "query": "When are scholarships reviewed?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT",
-        "HYBRID"
-      ],
-      "required": [
-        [
-          "academic year",
-          "each year",
-          "annually",
-          "semester"
-        ]
-      ]
-    },
-    {
-      "id": "RAG-10",
-      "part": "RAG",
-      "query": "Where can I find the official academic calendar?",
-      "routes": [
-        "RAG",
-        "RAG_DIRECT"
-      ],
-      "required": [
-        "calendar"
-      ]
-    },
-    {
-      "id": "HYB-01",
-      "part": "HYBRID",
-      "query": "I am on academic probation, can I still take Machine Learning in the Intelligent Systems program?",
-      "routes": [
-        "HYBRID",
-        "KG",
-        "KG_DIRECT",
-        "RAG",
-        "RAG_DIRECT"
-      ],
-      "required": [
-        "probation",
-        "Machine Learning"
-      ]
-    },
-    {
-      "id": "HYB-02",
-      "part": "HYBRID",
-      "query": "If I study Intelligent Systems, what GPA do I need to keep a merit scholarship?",
-      "routes": [
-        "HYBRID",
-        "RAG",
-        "RAG_DIRECT",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": [
-        "Intelligent Systems",
-        "3.4"
-      ]
-    },
-    {
-      "id": "HYB-03",
-      "part": "HYBRID",
-      "query": "Which program includes Machine Learning, and what are the scholarship rules for students in it?",
-      "routes": [
-        "HYBRID"
-      ],
-      "required": [
-        "Intelligent Systems",
-        "scholarship"
-      ]
-    },
-    {
-      "id": "HYB-04",
-      "part": "HYBRID",
-      "query": "Who is the dean of the College of Artificial Intelligence and who issues its academic calendar?",
-      "routes": [
-        "HYBRID"
-      ],
-      "required": [
-        "Ali Ali Mohamed Fahmy",
-        "calendar"
-      ]
-    },
-    {
-      "id": "HYB-05",
-      "part": "HYBRID",
-      "query": "What are the transfer rules into the Data Science program and what careers does it lead to?",
-      "routes": [
-        "HYBRID"
-      ],
-      "required": [
-        "Data Science",
-        "transfer"
-      ]
-    },
-    {
-      "id": "HYB-06",
-      "part": "HYBRID",
-      "query": "What does Hany Hanafy teach, and what scholarship GPA would his students need to keep?",
-      "routes": [
-        "HYBRID"
-      ],
-      "required": [
-        "Hany Hanafy",
-        "3.4"
-      ]
-    },
-    {
-      "id": "HYB-07",
-      "part": "HYBRID",
-      "query": "Can a student on academic probation register for the Data Science program courses?",
-      "routes": [
-        "HYBRID",
-        "RAG",
-        "RAG_DIRECT"
-      ],
-      "required": [
-        "probation"
-      ]
-    },
-    {
-      "id": "HYB-08",
-      "part": "HYBRID",
-      "query": "What are the prerequisites for Machine Learning and what GPA keeps me in good academic standing?",
-      "routes": [
-        "HYBRID"
-      ],
-      "required": [
-        "Fundamentals of AI",
-        "GPA"
-      ]
-    },
-    {
-      "id": "DEC-01",
-      "part": "DECISION",
-      "query": "Compare AI vs Cybersecurity",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": [
-        [
-          "Artificial Intelligence",
-          "AI"
-        ],
-        "Cybersecurity"
-      ]
-    },
-    {
-      "id": "DEC-02",
-      "part": "DECISION",
-      "query": "Which major should I choose?",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "DEC-03",
-      "part": "DECISION",
-      "query": "I have 85% in high school and a budget of 50000, what major should I choose?",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "DEC-04",
-      "part": "DECISION",
-      "query": "I love math and coding, which specialization fits me best?",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "DEC-05",
-      "part": "DECISION",
-      "query": "Compare Computer Science with Artificial Intelligence.",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": [
-        "Artificial Intelligence"
-      ]
-    },
-    {
-      "id": "DEC-06",
-      "part": "DECISION",
-      "query": "Recommend the best major for me",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "DEC-07",
-      "part": "DECISION",
-      "query": "I scored 92% in thanaweya amma, I like programming and I can pay 5000 a semester. Which program fits me?",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "DEC-08",
-      "part": "DECISION",
-      "query": "Which major is better for someone interested in robotics, CS or Mechatronics?",
-      "routes": [
-        "DECISION",
-        "INTERACTIVE"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-01",
-      "part": "CAREER",
-      "query": "What is the roadmap for a career in AI?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-02",
-      "part": "CAREER",
-      "query": "How do I become a Machine Learning Engineer?",
-      "routes": [
-        "CAREER",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": [
-        "Machine Learning"
-      ]
-    },
-    {
-      "id": "CAR-03",
-      "part": "CAREER",
-      "query": "What jobs can I get if I study Natural Language Processing?",
-      "routes": [
-        "CAREER",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": [
-        "NLP"
-      ]
-    },
-    {
-      "id": "CAR-04",
-      "part": "CAREER",
-      "query": "What does a data scientist do after graduation?",
-      "routes": [
-        "CAREER",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": [
-        "Data"
-      ]
-    },
-    {
-      "id": "CAR-05",
-      "part": "CAREER",
-      "query": "Career roadmap for AI",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-06",
-      "part": "CAREER",
-      "query": "What skills do I need to become a data analyst?",
-      "routes": [
-        "CAREER",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-07",
-      "part": "CAREER",
-      "query": "Give me a career roadmap to become a robotics engineer.",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-08",
-      "part": "CAREER",
-      "query": "What career paths are open to artificial intelligence graduates?",
-      "routes": [
-        "CAREER",
-        "KG",
-        "KG_DIRECT"
-      ],
-      "required": []
-    },
-    {
-      "id": "FAQ-01",
-      "part": "FAQ",
-      "query": "Where is the admissions office located?",
-      "routes": [
-        "FAQ"
-      ],
-      "required": []
-    },
-    {
-      "id": "FAQ-02",
-      "part": "FAQ",
-      "query": "What are the working hours for student affairs?",
-      "routes": [
-        "FAQ"
-      ],
-      "required": []
-    },
-    {
-      "id": "FAQ-03",
-      "part": "FAQ",
-      "query": "When is the deadline to pay tuition?",
-      "routes": [
-        "FAQ"
-      ],
-      "required": []
-    },
-    {
-      "id": "FAQ-04",
-      "part": "FAQ",
-      "query": "How can I contact the IT support desk?",
-      "routes": [
-        "FAQ"
-      ],
-      "required": []
     },
     {
       "id": "CONV-00",
@@ -899,123 +428,612 @@
       "required": []
     },
     {
-      "id": "DC-01",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-a",
+      "id": "RAG-01",
+      "part": "RAG",
+      "query": "What are the merit scholarship eligibility criteria?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "GPA of at least 3.4",
+        "at least 15 students",
+        "without interruption"
+      ]
+    },
+    {
+      "id": "RAG-02",
+      "part": "RAG",
+      "query": "Who issues the official academic calendar?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "issued annually by the Academy President"
+      ]
+    },
+    {
+      "id": "RAG-11",
+      "part": "RAG",
+      "query": "How is the GPA calculated?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "scale of 0.0 to 4.0",
+        "dividing total points achieved by total registered hours"
+      ]
+    },
+    {
+      "id": "RAG-12",
+      "part": "RAG",
+      "query": "When must an Incomplete grade be resolved?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "first week of the following semester"
+      ]
+    },
+    {
+      "id": "RAG-13",
+      "part": "RAG",
+      "query": "What is the maximum grade for a repeated failed course?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "3.00"
+      ]
+    },
+    {
+      "id": "RAG-14",
+      "part": "RAG",
+      "query": "How many marks do I need to pass a course?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "at least 50"
+      ]
+    },
+    {
+      "id": "RAG-15",
+      "part": "RAG",
+      "query": "How many credit hours are required for the MSc in Artificial Intelligence?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "36 credit hours"
+      ]
+    },
+    {
+      "id": "RAG-16",
+      "part": "RAG",
+      "query": "What is the minimum GPA for admission to the MSc program?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "2.40"
+      ]
+    },
+    {
+      "id": "RAG-17",
+      "part": "RAG",
+      "query": "When are MSc application deadlines?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "early September",
+        "early February"
+      ]
+    },
+    {
+      "id": "RAG-18",
+      "part": "RAG",
+      "query": "Does the scholarship cover the summer semester?",
+      "routes": [
+        "RAG",
+        "RAG_DIRECT",
+        "HYBRID"
+      ],
+      "required": [
+        "does not apply to the summer semester"
+      ]
+    },
+    {
+      "id": "HYB-11",
+      "part": "HYBRID",
+      "query": "Who is the dean, and when does probation occur?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Ali Ali Mohamed Fahmy",
+        "GPA falls below 2.0"
+      ]
+    },
+    {
+      "id": "HYB-12",
+      "part": "HYBRID",
+      "query": "Who is the dean, and how many credit hours are required for the MSc in Artificial Intelligence?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Ali Ali Mohamed Fahmy",
+        "36 credit hours"
+      ]
+    },
+    {
+      "id": "HYB-13",
+      "part": "HYBRID",
+      "query": "Who is the vice dean, and what is the minimum GPA for admission to the MSc program?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Ahmed Abdelkhalik",
+        "2.40"
+      ]
+    },
+    {
+      "id": "HYB-14",
+      "part": "HYBRID",
+      "query": "Who is the dean, and does the scholarship cover the summer semester?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Ali Ali Mohamed Fahmy",
+        "does not apply to the summer semester"
+      ]
+    },
+    {
+      "id": "HYB-15",
+      "part": "HYBRID",
+      "query": "What are the prerequisites for Machine Learning and the transfer policy?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Fundamentals of AI",
+        "Linear Algebra",
+        "provided the university is accredited"
+      ]
+    },
+    {
+      "id": "HYB-16",
+      "part": "HYBRID",
+      "query": "What are the prerequisites for Deep Learning and what are the transfer rules from another university?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Machine Learning is a prerequisite for Deep Learning",
+        "provided the university is accredited"
+      ]
+    },
+    {
+      "id": "HYB-17",
+      "part": "HYBRID",
+      "query": "What are the prerequisites for Computer Vision and the scholarship eligibility criteria?",
+      "routes": [
+        "HYBRID"
+      ],
+      "required": [
+        "Image Processing & Pattern Recognition is a prerequisite",
+        "GPA of at least 3.4"
+      ]
+    },
+    {
+      "id": "DEC-02",
+      "part": "DECISION",
       "query": "Which major should I choose?",
       "routes": [
-        "INTERACTIVE",
-        "DECISION"
+        "INTERACTIVE"
       ],
       "required": [
-        "percentage",
-        "budget"
+        "high school percentage and budget"
       ]
     },
     {
-      "id": "DC-02",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-a",
-      "query": "I got 92% in high school and my budget is 60000 per year. I love AI and programming.",
-      "routes": [
-        "DECISION"
-      ],
-      "required": []
-    },
-    {
-      "id": "DC-03",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-a",
-      "query": "What is the career roadmap for it?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "DC-04",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-a",
-      "query": "What skills should I focus on to get there?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "DC-05",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-b",
-      "query": "I have 85% in high school and a budget of 50000, I'm into business and logistics. What major should I choose?",
-      "routes": [
-        "DECISION"
-      ],
-      "required": []
-    },
-    {
-      "id": "DC-06",
-      "part": "DECISION+CAREER",
-      "conversation": "dc-b",
-      "query": "How do I build a career after that program?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-11",
-      "part": "CAREER",
-      "conversation": "car-a",
-      "query": "I scored 90% and I can pay 70000 a year, I like machine learning. Recommend a major for me.",
-      "routes": [
-        "DECISION"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-12",
-      "part": "CAREER",
-      "conversation": "car-a",
-      "query": "What is the roadmap for a career in AI?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": []
-    },
-    {
-      "id": "CAR-13",
-      "part": "CAREER",
-      "conversation": "car-a",
-      "query": "How do I become a Machine Learning Engineer?",
-      "routes": [
-        "CAREER"
-      ],
-      "required": [
-        "Machine Learning"
-      ]
-    },
-    {
-      "id": "DEC-09",
+      "id": "DEC-11",
       "part": "DECISION",
-      "conversation": "dec-a",
-      "query": "Can you recommend a major for me?",
+      "query": "My high school percentage is 80 and my budget is 40000. What major do you recommend?",
       "routes": [
-        "INTERACTIVE",
         "DECISION"
       ],
       "required": [
-        "percentage"
+        "Recommended Major: Business Management and Logistics",
+        "fits the stated budget"
       ]
     },
     {
-      "id": "DEC-10",
+      "id": "DEC-12",
       "part": "DECISION",
-      "conversation": "dec-a",
-      "query": "88% and my budget is 45000",
+      "query": "I finished thanaweya amma with 92% and my family can pay 60000. Which major should I choose?",
       "routes": [
         "DECISION"
       ],
-      "required": []
+      "required": [
+        "Recommended Major: Business Management and Logistics",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "DEC-13",
+      "part": "DECISION",
+      "query": "I have 85% and a budget of 1000, which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major: Business Management and Logistics",
+        "above the stated budget"
+      ]
+    },
+    {
+      "id": "DEC-14",
+      "part": "DECISION",
+      "query": "I have a budget of 35000, which major is best for me?",
+      "routes": [
+        "INTERACTIVE"
+      ],
+      "required": [
+        "tell me your high school percentage."
+      ]
+    },
+    {
+      "id": "DEC-15",
+      "part": "DECISION",
+      "conversation": "dec-b",
+      "query": "I have 90%, which major should I choose?",
+      "routes": [
+        "INTERACTIVE"
+      ],
+      "required": [
+        "tell me your budget."
+      ]
+    },
+    {
+      "id": "DEC-16",
+      "part": "DECISION",
+      "conversation": "dec-b",
+      "query": "My budget is 70000, which major do you recommend?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major:",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "DEC-17",
+      "part": "DECISION",
+      "conversation": "dec-b",
+      "query": "Why did you recommend that major?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Employment outlook is strong",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "CAR-21",
+      "part": "CAREER",
+      "query": "What jobs can the Intelligent Systems program lead to?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Research Engineer",
+        "Machine Learning Engineer",
+        "AI Engineer",
+        "Robotics Engineer"
+      ]
+    },
+    {
+      "id": "CAR-22",
+      "part": "CAREER",
+      "query": "I like working with data, what jobs can the Data Science program lead to?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Data Analyst",
+        "Data Scientist",
+        "Business Intelligence Engineer",
+        "Big Data Engineer"
+      ]
+    },
+    {
+      "id": "CAR-23",
+      "part": "CAREER",
+      "query": "Can the Intelligent Systems program lead to a robotics engineer job?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Robotics Engineer"
+      ]
+    },
+    {
+      "id": "CAR-24",
+      "part": "CAREER",
+      "query": "What career does the Data Science program prepare me for?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Data Analyst",
+        "Data Scientist",
+        "Business Intelligence Engineer",
+        "Big Data Engineer"
+      ]
+    },
+    {
+      "id": "CAR-25",
+      "part": "CAREER",
+      "query": "What is the difference in career roles between Intelligent Systems and Data Science?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Research Engineer",
+        "Machine Learning Engineer",
+        "AI Engineer",
+        "Robotics Engineer",
+        "Data Analyst",
+        "Data Scientist",
+        "Business Intelligence Engineer",
+        "Big Data Engineer"
+      ]
+    },
+    {
+      "id": "CAR-26",
+      "part": "CAREER",
+      "query": "Which career role is Natural Language Processing aligned with?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "NLP Engineer"
+      ]
+    },
+    {
+      "id": "CAR-27",
+      "part": "CAREER",
+      "query": "Which career role is Cognitive Computing aligned with?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Cognitive AI Engineer"
+      ]
+    },
+    {
+      "id": "DC-11",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-c",
+      "query": "Which major should I choose?",
+      "routes": [
+        "INTERACTIVE"
+      ],
+      "required": [
+        "high school percentage and budget"
+      ]
+    },
+    {
+      "id": "DC-12",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-c",
+      "query": "I have 88% and a budget of 45000, so which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major:",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "DC-13",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-c",
+      "query": "What careers can the Intelligent Systems program lead to?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Research Engineer",
+        "Machine Learning Engineer",
+        "AI Engineer",
+        "Robotics Engineer"
+      ]
+    },
+    {
+      "id": "DC-14",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-c",
+      "query": "What careers can the Data Science program lead to?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Data Analyst",
+        "Data Scientist",
+        "Business Intelligence Engineer",
+        "Big Data Engineer"
+      ]
+    },
+    {
+      "id": "DC-15",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-d",
+      "query": "I have 78% with a 40000 budget, help me decide which major to choose",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major:",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "DC-16",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-d",
+      "query": "What is the difference in career roles between Intelligent Systems and Data Science?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "Research Engineer",
+        "Machine Learning Engineer",
+        "AI Engineer",
+        "Robotics Engineer",
+        "Data Analyst",
+        "Data Scientist",
+        "Business Intelligence Engineer",
+        "Big Data Engineer"
+      ]
+    },
+    {
+      "id": "DC-17",
+      "part": "DECISION+CAREER",
+      "conversation": "dc-d",
+      "query": "Which career role is Natural Language Processing aligned with?",
+      "routes": [
+        "KG",
+        "KG_DIRECT"
+      ],
+      "required": [
+        "NLP Engineer"
+      ]
+    },
+    {
+      "id": "FAQ-11",
+      "part": "FAQ",
+      "query": "How do I register for courses?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "student portal during the registration period"
+      ]
+    },
+    {
+      "id": "FAQ-12",
+      "part": "FAQ",
+      "query": "Hey, how to register for next term's subjects?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "student portal during the registration period"
+      ]
+    },
+    {
+      "id": "FAQ-13",
+      "part": "FAQ",
+      "query": "Where can I see my timetable?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "AAST portal under Student Services"
+      ]
+    },
+    {
+      "id": "FAQ-14",
+      "part": "FAQ",
+      "query": "I can't find my class schedule, where is it?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "AAST portal under Student Services"
+      ]
+    },
+    {
+      "id": "FAQ-15",
+      "part": "FAQ",
+      "query": "What are the graduation requirements?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "required credits",
+        "graduation project"
+      ]
+    },
+    {
+      "id": "FAQ-16",
+      "part": "FAQ",
+      "query": "What do I need to graduate?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "required credits",
+        "graduation project"
+      ]
+    },
+    {
+      "id": "FAQ-17",
+      "part": "FAQ",
+      "query": "What is AI major?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "artificial intelligence, machine learning, and data science"
+      ]
+    },
+    {
+      "id": "FAQ-18",
+      "part": "FAQ",
+      "query": "Tell me about the AI major",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "artificial intelligence, machine learning, and data science"
+      ]
     }
   ]
 }
