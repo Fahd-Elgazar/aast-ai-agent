@@ -1,4 +1,4 @@
-// The 8 advising demo questions (docs/ADVISING_DEMO_QUESTIONS.md): three short
+// The 8 advising demo questions (evaluation/ADVISING_DEMO_QUESTIONS.md): three short
 // conversations as a guest would have them. Each conversation starts fresh.
 import assert from "node:assert/strict";
 import { buildAdvisingAnswer } from "../services/advisingService.js";
