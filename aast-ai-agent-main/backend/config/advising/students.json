@@ -1,0 +1,184 @@
+{
+  "_note": "DEMO DATA. Fictional student records for the grade-based advising feature. No real student is represented.",
+  "default_demo_student_id": "231000101",
+  "course_names": {
+    "PROG1": "Programming 1",
+    "PROG2": "Programming 2",
+    "CALC1": "Calculus 1",
+    "ENG1": "English 1",
+    "LINALG": "Linear Algebra",
+    "OOP": "Object-Oriented Programming",
+    "CORG": "Computer Organization"
+  },
+  "students": [
+    {
+      "student_id": "231000101",
+      "name": "Omar Adel",
+      "major": "Intelligent Systems",
+      "level": 3,
+      "transcript": [
+        {
+          "code": "PROG1",
+          "grade": "B",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "CALC1",
+          "grade": "C",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "ENG1",
+          "grade": "B+",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "PROG2",
+          "grade": "C+",
+          "term": "Spring 2025"
+        },
+        {
+          "code": "LINALG",
+          "grade": "C-",
+          "term": "Spring 2025"
+        },
+        {
+          "code": "DS",
+          "grade": "B-",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "PROB",
+          "grade": "C",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "FAI",
+          "grade": "C+",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "OOP",
+          "grade": "B",
+          "term": "Spring 2026"
+        },
+        {
+          "code": "IN221",
+          "grade": "D",
+          "term": "Fall 2026"
+        },
+        {
+          "code": "CORG",
+          "grade": "C",
+          "term": "Fall 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "231000102",
+      "name": "Mariam Hassan",
+      "major": "Intelligent Systems",
+      "level": 3,
+      "transcript": [
+        {
+          "code": "PROG1",
+          "grade": "A",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "CALC1",
+          "grade": "A-",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "ENG1",
+          "grade": "A",
+          "term": "Fall 2024"
+        },
+        {
+          "code": "PROG2",
+          "grade": "A",
+          "term": "Spring 2025"
+        },
+        {
+          "code": "LINALG",
+          "grade": "B+",
+          "term": "Spring 2025"
+        },
+        {
+          "code": "DS",
+          "grade": "A-",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "PROB",
+          "grade": "B+",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "FAI",
+          "grade": "A",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "OOP",
+          "grade": "B+",
+          "term": "Spring 2026"
+        },
+        {
+          "code": "IN221",
+          "grade": "A",
+          "term": "Fall 2026"
+        },
+        {
+          "code": "IMGPROC",
+          "grade": "A-",
+          "term": "Fall 2026"
+        }
+      ]
+    },
+    {
+      "student_id": "231000103",
+      "name": "Youssef Samir",
+      "major": "Data Science",
+      "level": 2,
+      "transcript": [
+        {
+          "code": "PROG1",
+          "grade": "C",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "CALC1",
+          "grade": "D",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "ENG1",
+          "grade": "C+",
+          "term": "Fall 2025"
+        },
+        {
+          "code": "PROG2",
+          "grade": "D+",
+          "term": "Spring 2026"
+        },
+        {
+          "code": "PROB",
+          "grade": "F",
+          "term": "Spring 2026"
+        },
+        {
+          "code": "DS",
+          "grade": "D",
+          "term": "Fall 2026"
+        },
+        {
+          "code": "LINALG",
+          "grade": "C-",
+          "term": "Fall 2026"
+        }
+      ]
+    }
+  ]
+}

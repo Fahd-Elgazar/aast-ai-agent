@@ -551,6 +551,8 @@ export function shouldHumanizeResponseBody(body, { statusCode = 200 } = {}) {
   const route = String(body.route || body.source || body?.metadata?.trace?.route || "").toUpperCase();
   if (route.includes("ERROR") || route.includes("FATAL")) return false;
   if (route === "DEMO_GRAPH") return false;
+  // Grade-based advising is deterministic and cites exact grades; keep it verbatim.
+  if (route === "ADVISING") return false;
   if (CONVERSATION_ROUTE_RE.test(route)) return false;
 
   return true;

@@ -18,6 +18,7 @@
     "test:golden-cache": "node testing/goldenCachePolicy.test.js",
     "test:routing": "node testing/routingPrecisionCalibration.test.js",
     "test:decision": "node testing/decisionTruth.test.js",
+    "test:advising": "node testing/studentAdvising.test.js && node testing/advisingDemoQuestions.test.js",
     "verify:kg-readiness": "node scripts/verifyKgEmbeddingReadiness.js",
     "auth:generate-user": "node scripts/generateAuthUser.js",
     "auth:provision-students": "node scripts/provisionCompetitionUsers.js",

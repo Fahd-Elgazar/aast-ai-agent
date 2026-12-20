@@ -9,6 +9,9 @@ try {
   console.warn("⚠️ FAQ failed to load, using empty array");
 }
 
+const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const keywordPattern = keyword => new RegExp(`(^|[^a-z0-9])${escapeRegExp(String(keyword).toLowerCase().trim())}($|[^a-z0-9])`, "i");
+
 export function searchFAQ(query) {
   const qNormalized = query.toLowerCase().trim();
 
@@ -22,7 +25,8 @@ export function searchFAQ(query) {
 
   // 2) Keyword match
   for (const item of faqData) {
-    if (item.keywords && item.keywords.some(k => qNormalized.includes(k.toLowerCase()))) {
+    // Whole words only: "graduate" must not catch "graduates" in a career question.
+    if (item.keywords && item.keywords.some(k => keywordPattern(k).test(qNormalized))) {
       console.log("[FAQ][MATCH] keyword");
       return item;
     }

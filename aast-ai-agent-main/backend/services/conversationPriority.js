@@ -406,6 +406,14 @@ export function detectLightConversationalIntent(query, { conversationMemory = {}
     return { type: "GREETING", confidence: 1, source: "deterministic_regex" };
   }
 
+  // Opening lines such as "Hello! What can you help me with?" or "who are you?"
+  if (
+    tokenCount(text) <= 12 &&
+    /^((hi|hello|hey|good (morning|afternoon|evening)|salam)( there)?[\s,!.]*)?(what can you (do|help( me)?( with)?)|how can you help( me)?|who are you|what are you|what do you do|what is this( chat| assistant)?)[\s?!.]*$/i.test(text)
+  ) {
+    return { type: "CAPABILITIES", confidence: 1, source: "deterministic_regex" };
+  }
+
   if (/^(ok|okay|alright|got it|understood)$/i.test(text)) {
     return { type: "ACKNOWLEDGEMENT", confidence: 0.95, source: "deterministic_regex" };
   }
@@ -431,6 +439,20 @@ export function buildLightConversationalResponse(intent, { conversationMemory = 
 
   if (type === "THANKS") return "You're welcome.";
   if (type === "GREETING") return "Hello. How can I help with AAST today?";
+  if (type === "CAPABILITIES") {
+    return [
+      "Hello! I'm the AAST College of Artificial Intelligence advisor. I can help you with:",
+      "",
+      "- **Programs and courses**: the Intelligent Systems and Data Science programs, their courses, codes, credits and prerequisites.",
+      "- **People**: who teaches a course, the dean, and other college roles.",
+      "- **Rules and policies**: scholarships, academic probation and the academic calendar, with the source cited.",
+      "- **Careers**: the career roles each program and course leads to.",
+      "- **Choosing a major**: tell me your high school percentage and budget and I'll recommend a program.",
+      "- **Course advising**: ask something like \"Should I take Deep Learning next semester?\" and I'll check your grades and suggest what to register.",
+      "",
+      "What would you like to start with?"
+    ].join("\n");
+  }
   if (type === "ACKNOWLEDGEMENT" || type === "LIGHT_ACK") return "Got it.";
 
   if (type === "CLARIFY_PREVIOUS") {

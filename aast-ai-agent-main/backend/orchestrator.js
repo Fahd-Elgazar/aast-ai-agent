@@ -15,12 +15,13 @@ import decisionAdminRouter from "./routes/decisionAdmin.js";
 import createAuthRouter from "./routes/auth.js";
 import createConversationsRouter from "./routes/conversations.js";
 import createHealthRouter from "./routes/health.js";
+import createAdvisingRouter from "./routes/advising.js";
 import { requireAuth } from "./middleware/auth.js";
 import { searchFAQ } from "./faqService.js";
 import { checkGreeting } from "./greetings.js";
 import { fetchNeo4jContext, convertToGraphData } from "./services/neo4jcontext.js";
 import { connectNeo4j } from "./db/neo4j.js";
-import { getRecommendation, getUserMemory, buildCareerRoadmap, toOrchestratorDecisionEvidence, updateUserMemory, deleteUserMemory } from "./services/decisionService.js";
+import { getRecommendation, getUserMemory, buildCareerRoadmap, toOrchestratorDecisionEvidence, updateUserMemory, deleteUserMemory, extractInterestsFromText } from "./services/decisionService.js";
 import { incrementMetric, recordDuration } from "./services/metrics.js";
 import { logger } from "./services/logger.js";
 import {
@@ -71,6 +72,7 @@ import {
   buildConversationMetaResponse,
   detectMetaConversationIntent
 } from "./services/conversationMetaIntent.js";
+import { buildAdvisingAnswer, isAdvisingEnabled } from "./services/advisingService.js";
 import {
   buildIntentScopedQuery,
   buildLightConversationalResponse,
@@ -264,6 +266,7 @@ if (!global.neo4jInitialized) {
 // Routes
 app.use("/api/decision", decisionRouter);
 app.use("/api/decision/admin", decisionAdminRouter);
+app.use("/api/advising", requireAuth, createAdvisingRouter());
 
 /* ============================================================
    CONVERSATION MEMORY & CACHE (PERSISTENT CHAT HISTORY)
@@ -880,6 +883,79 @@ async function handleChatbotQuery(req, res) {
       }));
     }
 
+    // Grade-based course advising: answered from the student's record and
+    // next semester's offerings, before the general router. Narrow intent
+    // match; set ADVISING_ENABLED=false to turn it off.
+    const advising = isAdvisingEnabled()
+      ? buildAdvisingAnswer({
+          query: originalQuery,
+          authStudentId: req.auth?.role === "student" ? req.auth.studentId : null,
+          rememberedStudentId: convo?.advisingStudentId || null,
+          inAdvisingConversation: convo?.lastRoute === "ADVISING"
+        })
+      : null;
+    if (advising) {
+      console.log(`[ADVISING][${requestId}] student=${advising.studentId} source=${advising.studentSource} target=${advising.intent.targetCourse?.code || "plan"}`);
+      incrementMetric("student_advising_hits");
+      convo.advisingStudentId = advising.studentId;
+      convo.lastRoute = "ADVISING";
+      logToFile(`USER [${conversationId}]: ${originalQuery}`);
+      await pushTurn(conversationId, convo, "user", originalQuery, { ownerId });
+      await pushTurn(conversationId, convo, "assistant", advising.answer, { ownerId });
+      const advisingDiagnostics = {
+        final_route: "ADVISING",
+        route_chosen: "ADVISING",
+        route_reasoning: "Personal course-advising question answered from the student record and next-semester offerings.",
+        brain_router_bypassed: true,
+        query_normalization: normalizationTrace
+      };
+      writeRoutingAudit({
+        requestId,
+        cid: conversationId,
+        query,
+        originalQuery,
+        final_route: "ADVISING",
+        confidence: 1,
+        response_tier: "ADVISING",
+        latency_ms: Date.now() - requestStartTime,
+        degraded_services: [],
+        fallback_triggers: [],
+        failure_diagnostics: [],
+        bypassed: ["BrainRouter", "Neo4j", "RAG", "Gemini", "Ollama", "UnifiedSynthesis"]
+      });
+      return res.json(responseFormatter.format({
+        answer: advising.answer,
+        final_answer: advising.answer,
+        confidence: 1,
+        route: "ADVISING",
+        sources: ["ADVISING"],
+        used_facts: [],
+        missing_information: [],
+        graph: { nodes: [], links: [] },
+        metadata: { advising: {
+          student_id: advising.studentId,
+          student_source: advising.studentSource,
+          term: advising.advice.term,
+          gpa: advising.advice.student.gpa,
+          credit_limit: advising.advice.credit_limit,
+          plan: advising.advice.plan,
+          avoid: advising.advice.avoid,
+          target: advising.advice.target,
+          demo_record: true
+        } },
+        explainability: { deterministic: true, student_advising: true, llm_bypassed: true },
+        reasoning: "Rule-based advising over prerequisite grades, GPA thresholds and the credit-load policy."
+      }, conversationId, requestId, {
+        degraded_services: [],
+        subsystem_health: {},
+        latency_ms: Date.now() - requestStartTime,
+        routing_confidence: 1,
+        response_tier: "ADVISING",
+        query_normalization: normalizationTrace,
+        route_diagnostics: advisingDiagnostics
+      }));
+    }
+
     logToFile(`USER [${conversationId}]: ${originalQuery}`);
     await pushTurn(conversationId, convo, "user", originalQuery, { ownerId });
 
@@ -1174,6 +1250,8 @@ async function handleChatbotQuery(req, res) {
     const kMatchQuery = query.match(/(-?\d+)\s*[kK]\b/);
     const memForRouting = getUserMemory(conversationId, { ownerId });
     const isProfileIncomplete = !memForRouting?.studentProfile?.high_school_percentage || !memForRouting?.studentProfile?.budget;
+    let decisionProfileReply = false;
+    const priorRouteForProfileReply = convo?.lastRoute || null;
 
     const factualRegex = /^(who|what|where|which|how|when)\b/i;
     const isFactual = factualRegex.test(query.trim());
@@ -1216,6 +1294,7 @@ async function handleChatbotQuery(req, res) {
       intentData = { intent: "GENERAL", confidence: 1.0, entities: [] };
     } else if ((pMatchQuery || bMatchQuery || kMatchQuery) && isProfileIncomplete) {
       intentData = { intent: "RECOMMEND", confidence: 1.0, entities: [] };
+      decisionProfileReply = true;
     } else {
       intentData = await extractDynamicIntent(query, requestId);
     }
@@ -1405,6 +1484,18 @@ async function handleChatbotQuery(req, res) {
     if (multiIntentPlan?.isMultiIntent) {
         route = ROUTES.HYBRID_KG_RAG;
         routeOverrideReasons.push("deterministic_multi_intent_merge");
+    }
+
+    // A reply that only supplies the missing decision profile ("88% and my
+    // budget is 45000") right after the advisor asked for it continues the
+    // decision flow; the lexical router otherwise scores it as a KG lookup.
+    if (
+      decisionProfileReply &&
+      route !== ROUTES.DECISION_ENGINE &&
+      (priorRouteForProfileReply === ROUTES.DECISION_ENGINE || /%|\b(percent|percentage|budget|egp|usd|pounds?|dollars?)\b/i.test(query))
+    ) {
+      route = ROUTES.DECISION_ENGINE;
+      routeOverrideReasons.push("decision_profile_reply_lock");
     }
 
     if (route !== routingDecision.route) {
@@ -3029,6 +3120,14 @@ Sources: ${rawResults.rag.results.length}`);
         if (bMatchQuery) budgetVal = parseInt(bMatchQuery[0], 10);
         else if (kMatchQuery) budgetVal = parseInt(kMatchQuery[1], 10) * 1000;
         if (budgetVal !== null) { updates.studentProfile.budget = budgetVal; updated = true; }
+        // Interests stated in chat ("I love AI and programming") reach the
+        // decision engine; without them every profile scores the same.
+        const statedInterests = extractInterestsFromText(query);
+        if (statedInterests.length) {
+          const known = Array.isArray(memory?.preferences?.interests) ? memory.preferences.interests : [];
+          updates.preferences = { interests: [...new Set([...known, ...statedInterests])] };
+          updated = true;
+        }
 
         if (updated) {
           await updateUserMemory(conversationId, updates, { ownerId });
