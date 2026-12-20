@@ -1034,6 +1034,278 @@
       "required": [
         "artificial intelligence, machine learning, and data science"
       ]
+    },
+    {
+      "id": "FAQ-21",
+      "part": "FAQ",
+      "query": "When does the summer semester start?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "June/July",
+        "5 weeks"
+      ]
+    },
+    {
+      "id": "FAQ-22",
+      "part": "FAQ",
+      "query": "When do the Fall and Spring semesters start?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Fall starts in September",
+        "Spring starts in February"
+      ]
+    },
+    {
+      "id": "FAQ-23",
+      "part": "FAQ",
+      "query": "How many credit hours is a full load?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "12 credit hours (low load)",
+        "18 credit hours (full load)"
+      ]
+    },
+    {
+      "id": "FAQ-24",
+      "part": "FAQ",
+      "query": "What happens if I miss too many classes?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Forced withdrawal",
+        "absence limits"
+      ]
+    },
+    {
+      "id": "FAQ-25",
+      "part": "FAQ",
+      "query": "Do I have an academic advisor?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Each student is assigned an academic advisor"
+      ]
+    },
+    {
+      "id": "FAQ-26",
+      "part": "FAQ",
+      "query": "Is there an orientation for new students?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "orientation program"
+      ]
+    },
+    {
+      "id": "FAQ-27",
+      "part": "FAQ",
+      "query": "How can I join the college after high school?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Math or Science section",
+        "AASTMT admission exams"
+      ]
+    },
+    {
+      "id": "FAQ-28",
+      "part": "FAQ",
+      "query": "How long is the bachelor's program?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "4 years, divided into 8 academic semesters"
+      ]
+    },
+    {
+      "id": "FAQ-29",
+      "part": "FAQ",
+      "query": "How long does the MSc take?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "2 to 5 years",
+        "60-70% face-to-face"
+      ]
+    },
+    {
+      "id": "FAQ-30",
+      "part": "FAQ",
+      "query": "Who should I contact about the MSc?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Vice Dean for Postgraduate Studies",
+        "+201093231831"
+      ]
+    },
+    {
+      "id": "FAQ-31",
+      "part": "FAQ",
+      "query": "Who reviews behavioral or ethical offenses?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Student Affairs Committee"
+      ]
+    },
+    {
+      "id": "FAQ-32",
+      "part": "FAQ",
+      "query": "Can I get a double degree from UCLan?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "one from UCLan and one from the College of Artificial Intelligence"
+      ]
+    },
+    {
+      "id": "FAQ-33",
+      "part": "FAQ",
+      "query": "What labs does the college have?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Robotics Lab",
+        "Virtual Reality Lab",
+        "IoT Lab"
+      ]
+    },
+    {
+      "id": "FAQ-34",
+      "part": "FAQ",
+      "query": "Is the college accredited?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Supreme Council of Universities",
+        "Arab Network for Quality Assurance"
+      ]
+    },
+    {
+      "id": "FAQ-35",
+      "part": "FAQ",
+      "query": "What happens if I fail a course?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "repeat the failed course",
+        "3.00"
+      ]
+    },
+    {
+      "id": "FAQ-36",
+      "part": "FAQ",
+      "query": "Can I change my major later?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "Admission and Registration Deanery"
+      ]
+    },
+    {
+      "id": "FAQ-37",
+      "part": "FAQ",
+      "query": "Can I get a refund if I drop an MSc course?",
+      "routes": [
+        "FAQ"
+      ],
+      "required": [
+        "within the first 3 weeks"
+      ]
+    },
+    {
+      "id": "DEC-21",
+      "part": "DECISION",
+      "query": "I have 92% and a budget of 6000, I love AI and programming. Which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major: Artificial Intelligence",
+        "Matched interests",
+        "fits the stated budget"
+      ]
+    },
+    {
+      "id": "DEC-22",
+      "part": "DECISION",
+      "query": "I have 92% and a budget of 6000, I like business and logistics. Which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major: Business Management and Logistics",
+        "Matched interests"
+      ]
+    },
+    {
+      "id": "DEC-23",
+      "part": "DECISION",
+      "query": "I have 85% and a budget of 7000, I like engineering and electronics. Which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major: Engineering Systems",
+        "Matched interests"
+      ]
+    },
+    {
+      "id": "DEC-24",
+      "part": "DECISION",
+      "query": "I have 92% and a budget of 3000, I love AI and programming. Which major should I choose?",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major: Artificial Intelligence",
+        "above the stated budget"
+      ]
+    },
+    {
+      "id": "DEC-25",
+      "part": "DECISION",
+      "conversation": "dec-c",
+      "query": "Which major should I choose?",
+      "routes": [
+        "INTERACTIVE"
+      ],
+      "required": [
+        "high school percentage and budget"
+      ]
+    },
+    {
+      "id": "DEC-26",
+      "part": "DECISION",
+      "conversation": "dec-c",
+      "query": "88% and my budget is 45000",
+      "routes": [
+        "DECISION"
+      ],
+      "required": [
+        "Recommended Major:",
+        "fits the stated budget"
+      ]
     }
   ]
 }

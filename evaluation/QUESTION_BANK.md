@@ -1,6 +1,6 @@
 # AAST advisor demo question bank
 
-80 questions, 7 to 16 per part. **Every question passed twice** against the real stack on your PC (commit 7ee26c0, 20 Dec 2026), and the answers were read by hand, not only keyword-checked.
+103 questions, 7 to 25 per part. The first 80 passed twice on your PC at commit 7ee26c0; in round 3 (commit 6b4c848 plus the 21-entry FAQ file, 20 Dec 2026) all 103 were run twice and 102 passed both times (RAG-12 failed once, then passed 22 retries). Answers were read by hand, not only keyword-checked.
 
 Questions with the same chat label must be asked **in order in one chat**; click **New Chat** before each new label. Questions without a label can be asked anywhere, but a new chat is safest.
 
@@ -9,10 +9,10 @@ Questions with the same chat label must be asked **in order in one chat**; click
 | Knowledge graph only | 16 |
 | RAG (documents) only | 10 |
 | Hybrid (graph + documents) | 7 |
-| Decision system | 8 |
+| Decision system | 14 |
 | Career | 7 |
 | Decision + career (in one chat) | 7 |
-| FAQ | 8 |
+| FAQ | 25 |
 | Grade-based advising | 8 |
 | Conversation and follow-ups | 9 |
 
@@ -70,7 +70,7 @@ _HYB-11 to HYB-14 are the strongest. HYB-15/16 leave out two of the transfer rul
 
 ## Decision system
 
-_Every full profile currently gets Business Management and Logistics (from the synthetic decision data), because the chat does not pass interests to the decision engine. Questions in the same chat group must be asked in order._
+_Without interests every full profile gets Business Management and Logistics (synthetic decision data). Since 6b4c848 interests in the same message reach the decision engine (DEC-21 to DEC-24). Budgets are USD per semester (fees 2500/4500/6000). Questions in the same chat group must be asked in order._
 
 | ID | Chat | Ask exactly | The answer must contain |
 |---|---|---|---|
@@ -82,6 +82,12 @@ _Every full profile currently gets Business Management and Logistics (from the s
 | DEC-15 | dec-b | I have 90%, which major should I choose? | tell me your budget. |
 | DEC-16 | dec-b | My budget is 70000, which major do you recommend? | Recommended Major:; fits the stated budget |
 | DEC-17 | dec-b | Why did you recommend that major? | Employment outlook is strong; fits the stated budget |
+| DEC-21 |  | I have 92% and a budget of 6000, I love AI and programming. Which major should I choose? | Recommended Major: Artificial Intelligence; Matched interests; fits the stated budget |
+| DEC-22 |  | I have 92% and a budget of 6000, I like business and logistics. Which major should I choose? | Recommended Major: Business Management and Logistics; Matched interests |
+| DEC-23 |  | I have 85% and a budget of 7000, I like engineering and electronics. Which major should I choose? | Recommended Major: Engineering Systems; Matched interests |
+| DEC-24 |  | I have 92% and a budget of 3000, I love AI and programming. Which major should I choose? | Recommended Major: Artificial Intelligence; above the stated budget |
+| DEC-25 | dec-c | Which major should I choose? | high school percentage and budget |
+| DEC-26 | dec-c | 88% and my budget is 45000 | Recommended Major:; fits the stated budget |
 
 ## Career
 
@@ -113,7 +119,7 @@ _Two chats. Ask each group in order after clicking New Chat._
 
 ## FAQ
 
-_The FAQ file on your PC has only 4 entries, so this is 4 facts asked two ways each._
+_FAQ-11 to FAQ-18 use the original 4 entries. FAQ-21 to FAQ-37 need the 21-entry faq.json (gitignored, installed on your PC on 20 Dec 2026; copy faq-21-entries.json from the Desktop to use it elsewhere)._
 
 | ID | Chat | Ask exactly | The answer must contain |
 |---|---|---|---|
@@ -125,6 +131,23 @@ _The FAQ file on your PC has only 4 entries, so this is 4 facts asked two ways e
 | FAQ-16 |  | What do I need to graduate? | required credits; graduation project |
 | FAQ-17 |  | What is AI major? | artificial intelligence, machine learning, and data science |
 | FAQ-18 |  | Tell me about the AI major | artificial intelligence, machine learning, and data science |
+| FAQ-21 |  | When does the summer semester start? | June/July; 5 weeks |
+| FAQ-22 |  | When do the Fall and Spring semesters start? | Fall starts in September; Spring starts in February |
+| FAQ-23 |  | How many credit hours is a full load? | 12 credit hours (low load); 18 credit hours (full load) |
+| FAQ-24 |  | What happens if I miss too many classes? | Forced withdrawal; absence limits |
+| FAQ-25 |  | Do I have an academic advisor? | Each student is assigned an academic advisor |
+| FAQ-26 |  | Is there an orientation for new students? | orientation program |
+| FAQ-27 |  | How can I join the college after high school? | Math or Science section; AASTMT admission exams |
+| FAQ-28 |  | How long is the bachelor's program? | 4 years, divided into 8 academic semesters |
+| FAQ-29 |  | How long does the MSc take? | 2 to 5 years; 60-70% face-to-face |
+| FAQ-30 |  | Who should I contact about the MSc? | Vice Dean for Postgraduate Studies; +201093231831 |
+| FAQ-31 |  | Who reviews behavioral or ethical offenses? | Student Affairs Committee |
+| FAQ-32 |  | Can I get a double degree from UCLan? | one from UCLan and one from the College of Artificial Intelligence |
+| FAQ-33 |  | What labs does the college have? | Robotics Lab; Virtual Reality Lab; IoT Lab |
+| FAQ-34 |  | Is the college accredited? | Supreme Council of Universities; Arab Network for Quality Assurance |
+| FAQ-35 |  | What happens if I fail a course? | repeat the failed course; 3.00 |
+| FAQ-36 |  | Can I change my major later? | Admission and Registration Deanery |
+| FAQ-37 |  | Can I get a refund if I drop an MSc course? | within the first 3 weeks |
 
 ## Grade-based advising
 
@@ -159,11 +182,10 @@ _CONV-00 is a standalone opener. CONV-01 to CONV-08 are one chat, asked in order
 
 ## Known limits (do not demo these)
 
-- **Career roadmap engine:** buildCareerRoadmap needs a career_roadmap object that the Decision API never returns, so roadmap questions ("What is the roadmap for a career in AI?") answer "Insufficient verified academic evidence". Career questions above use the graph instead.
-- **Interests are ignored in chat:** only percentage and budget reach the decision engine. Called directly with interests [ai, programming] it recommends Artificial Intelligence (90.23); through chat it always says Business Management and Logistics.
-- **Replying with only numbers** ("88% and my budget is 45000") after the advisor asks for them goes to the graph and fails. Include "which major should I choose" in the reply. "70k" is not read as a budget there.
-- **Budget has no currency:** decision fees are USD per semester, the chat compares any number directly.
-- **"graduates" triggers the FAQ:** "What jobs can Data Science graduates get?" returns the graduation requirements.
+- **Career roadmap engine:** the career engine only displays a career_roadmap saved earlier in the chat, and nothing creates one (the Decision API returns major, score, reasons and fees only). "How do I become a Machine Learning Engineer?" answers "Insufficient verified academic evidence". Career questions above use the graph instead.
+- **Interests:** they count only when they are in the message that reaches the decision engine. Dislikes count as likes ("I don't like business" still recommends business), and changing your mind ("Actually I prefer business") keeps the old pick. There is no memory across chats; each chat starts empty.
+- **Numbers-only reply:** works after the advisor asks ("88% and my budget is 45000", "90 percent, 70k"), but "I got 92% and my budget is 5000. I love AI and programming." goes to the graph because "programming" contains "program".
+- **Budget has no currency:** decision fees are USD per semester, the chat compares any number directly. Use amounts like 6000.
 - **Vice dean alone** returns the dean (works inside HYB-13). Several other hybrid pairs drop one half.
 - **Warm up first:** the first RAG answer after a restart took 9 to 22 seconds; the second under 1 second.
 
