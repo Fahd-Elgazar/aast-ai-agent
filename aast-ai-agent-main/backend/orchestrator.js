@@ -21,7 +21,7 @@ import { searchFAQ } from "./faqService.js";
 import { checkGreeting } from "./greetings.js";
 import { fetchNeo4jContext, convertToGraphData } from "./services/neo4jcontext.js";
 import { connectNeo4j } from "./db/neo4j.js";
-import { getRecommendation, getUserMemory, buildCareerRoadmap, toOrchestratorDecisionEvidence, updateUserMemory, deleteUserMemory } from "./services/decisionService.js";
+import { getRecommendation, getUserMemory, buildCareerRoadmap, toOrchestratorDecisionEvidence, updateUserMemory, deleteUserMemory, extractInterestsFromText } from "./services/decisionService.js";
 import { incrementMetric, recordDuration } from "./services/metrics.js";
 import { logger } from "./services/logger.js";
 import {
@@ -1250,6 +1250,8 @@ async function handleChatbotQuery(req, res) {
     const kMatchQuery = query.match(/(-?\d+)\s*[kK]\b/);
     const memForRouting = getUserMemory(conversationId, { ownerId });
     const isProfileIncomplete = !memForRouting?.studentProfile?.high_school_percentage || !memForRouting?.studentProfile?.budget;
+    let decisionProfileReply = false;
+    const priorRouteForProfileReply = convo?.lastRoute || null;
 
     const factualRegex = /^(who|what|where|which|how|when)\b/i;
     const isFactual = factualRegex.test(query.trim());
@@ -1292,6 +1294,7 @@ async function handleChatbotQuery(req, res) {
       intentData = { intent: "GENERAL", confidence: 1.0, entities: [] };
     } else if ((pMatchQuery || bMatchQuery || kMatchQuery) && isProfileIncomplete) {
       intentData = { intent: "RECOMMEND", confidence: 1.0, entities: [] };
+      decisionProfileReply = true;
     } else {
       intentData = await extractDynamicIntent(query, requestId);
     }
@@ -1481,6 +1484,18 @@ async function handleChatbotQuery(req, res) {
     if (multiIntentPlan?.isMultiIntent) {
         route = ROUTES.HYBRID_KG_RAG;
         routeOverrideReasons.push("deterministic_multi_intent_merge");
+    }
+
+    // A reply that only supplies the missing decision profile ("88% and my
+    // budget is 45000") right after the advisor asked for it continues the
+    // decision flow; the lexical router otherwise scores it as a KG lookup.
+    if (
+      decisionProfileReply &&
+      route !== ROUTES.DECISION_ENGINE &&
+      (priorRouteForProfileReply === ROUTES.DECISION_ENGINE || /%|\b(percent|percentage|budget|egp|usd|pounds?|dollars?)\b/i.test(query))
+    ) {
+      route = ROUTES.DECISION_ENGINE;
+      routeOverrideReasons.push("decision_profile_reply_lock");
     }
 
     if (route !== routingDecision.route) {
@@ -3105,6 +3120,14 @@ Sources: ${rawResults.rag.results.length}`);
         if (bMatchQuery) budgetVal = parseInt(bMatchQuery[0], 10);
         else if (kMatchQuery) budgetVal = parseInt(kMatchQuery[1], 10) * 1000;
         if (budgetVal !== null) { updates.studentProfile.budget = budgetVal; updated = true; }
+        // Interests stated in chat ("I love AI and programming") reach the
+        // decision engine; without them every profile scores the same.
+        const statedInterests = extractInterestsFromText(query);
+        if (statedInterests.length) {
+          const known = Array.isArray(memory?.preferences?.interests) ? memory.preferences.interests : [];
+          updates.preferences = { interests: [...new Set([...known, ...statedInterests])] };
+          updated = true;
+        }
 
         if (updated) {
           await updateUserMemory(conversationId, updates, { ownerId });

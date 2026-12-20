@@ -347,6 +347,36 @@ async function safeExtractProfileData(text) {
   }
 }
 
+// Deterministic interest extraction for chat messages. The LLM extractor is
+// off in single-model mode, so without this "I love AI" never reached the
+// decision engine. Labels are free text; the Decision API matches them fuzzily.
+const INTEREST_PATTERNS = [
+  ["artificial intelligence", /\b(ai|a\.i\.|artificial intelligence)\b/i],
+  ["machine learning", /\bmachine learning\b|\bml\b/i],
+  ["programming", /\b(programming|coding|code|software|developer|development)\b/i],
+  ["data science", /\b(data|data science|analytics|statistics)\b/i],
+  ["mathematics", /\b(math|maths|mathematics)\b/i],
+  ["robotics", /\brobot(s|ics)?\b/i],
+  ["cybersecurity", /\b(cyber ?security|security|hacking)\b/i],
+  ["networks", /\bnetwork(s|ing)?\b/i],
+  ["business", /\b(business|management|entrepreneurship)\b/i],
+  ["logistics", /\b(logistics|supply chain|trade|shipping)\b/i],
+  ["finance", /\b(finance|accounting|economics|banking)\b/i],
+  ["marketing", /\bmarketing\b/i],
+  ["engineering", /\bengineering\b/i],
+  ["electronics", /\b(electronics|electrical|embedded)\b/i],
+  ["design", /\b(design|graphics|art|arts|media)\b/i],
+  ["medicine", /\b(medicine|medical|health|pharmacy|dentistry)\b/i],
+  ["law", /\blaw\b|\blegal\b/i],
+  ["languages", /\b(languages|translation|linguistics)\b/i]
+];
+
+export function extractInterestsFromText(text) {
+  const value = String(text || "");
+  if (!value.trim()) return [];
+  return INTEREST_PATTERNS.filter(([, pattern]) => pattern.test(value)).map(([label]) => label);
+}
+
 export function buildCareerRoadmap(profile, preferences, memory) {
   const candidates = [
     profile?.career_roadmap,
